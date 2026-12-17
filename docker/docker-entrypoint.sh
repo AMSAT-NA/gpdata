@@ -1,0 +1,27 @@
+#!/bin/sh
+# Web container entrypoint: makes sure the bulletins exist, starts the job
+# scheduler in the background, then hands over to the official PHP image's
+# entrypoint and Apache.
+#
+# Jobs run as www-data, which owns the bulletin output directories.
+# GPDATA_SCHEDULER=off skips the scheduler (CI smoke tests).
+set -e
+
+mkdir -p /var/log/gpdata
+chown www-data:www-data /var/log/gpdata
+touch /var/log/gpdata/signin.log
+chown www-data:www-data /var/log/gpdata/signin.log
+
+# A new container has no bulletins until the next scheduled run, so write
+# them now. Failure (e.g. the database still starting) isn't fatal: the
+# schedule tries again.
+setpriv --reuid=www-data --regid=www-data --init-groups \
+    /opt/gpdata/bin/generate-bulletins.sh \
+    || echo "entrypoint: first bulletin run failed; the schedule will retry" >&2
+
+if [ "${GPDATA_SCHEDULER:-on}" != "off" ]; then
+    setpriv --reuid=www-data --regid=www-data --init-groups \
+        supercronic /etc/gpdata/crontab &
+fi
+
+exec docker-php-entrypoint "$@"

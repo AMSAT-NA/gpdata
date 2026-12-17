@@ -1,3 +1,58 @@
 # gpdata
 
-AMSAT orbital elements for amateur satellites. The code arrives in the first pull request.
+AMSAT's orbital elements for amateur satellites, fetched from Space-Track
+and published twice a day:
+
+| Format | URL path |
+|---|---|
+| TLE bulletin | `/tle/current/daily-bulletin.txt` |
+| CCSDS OMM, JSON | `/gpdata/current/daily-bulletin.json` |
+| CCSDS OMM, XML | `/gpdata/current/daily-bulletin.xml` |
+| CCSDS OMM, KVN | `/gpdata/current/daily-bulletin.kvn` |
+| CCSDS OMM, XML for SatPC32 | `/gpdata/current/daily-bulletinPC32.xml` |
+
+plus a browsable satellite list with per-satellite downloads, and admin
+pages for adding and editing satellites. Maintained by Joe Fitzgerald
+(AMSAT Orbital Analysis).
+
+## Run it locally
+
+Needs Docker.
+
+```
+docker compose up --build
+```
+
+Open http://localhost:8080. The database starts with the satellite list as
+of 2026-12-16. Sign in at http://localhost:8080/login.php as
+`dev@example.com` / `gpdata-dev`. `docker compose down -v` resets the
+database.
+
+Run the smoke test against the running stack:
+
+```
+tests/smoke.sh
+```
+
+## Layout
+
+| Path | What |
+|---|---|
+| `web/` | The PHP site (Apache document root) |
+| `lib/bootstrap.php` | Configuration, database connection and login checks shared by every page (outside the web root) |
+| `jobs/` | `gpupdate.py` (new elements from Space-Track), `Bulletin.py` (bulletins: `--format tle\|json\|xml\|kvn`), `bulletinPC32.py` (SatPC32 XML) |
+| `docker/` | Entrypoint, schedule and bulletin script for the web container |
+| `db/init/` | Database and schema, run on an empty database volume |
+| `db/seed/` | Local development data |
+| `docs/agents/` | How it's built and why; start with [index.md](docs/agents/index.md) |
+
+## Configuration
+
+Environment variables, listed in [.env.example](.env.example). Never
+commit credentials or database dumps: this repository is public.
+
+## Contributing
+
+Changes go through pull requests to `main`; CI builds the image and runs
+the smoke test. AMSAT-wide conventions are in
+[AMSAT-NA/amsat-it-infra](https://github.com/AMSAT-NA/amsat-it-infra/tree/main/docs/agents).

@@ -1,0 +1,54 @@
+# Local development: the web container and its database.
+#   cp .env.example .env   (optional; the defaults below work)
+#   docker compose up --build
+# Then open http://localhost:8080 and sign in at /login.php as
+# dev@example.com / gpdata-dev (db/seed/20-dev-admin.sql).
+#
+# The seed files load only into an empty volume; `docker compose down -v`
+# starts over.
+services:
+  web:
+    build: .
+    ports:
+      - "8080:80"
+    environment:
+      SITE_URL: ${SITE_URL:-http://localhost:8080}
+      MYSQL_HOST: db
+      MYSQL_USER: gpdata
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-gpdata}
+      MYSQL_DATABASE: gpdata
+      MYSQL_HISTORY_DATABASE: sat_tle
+      # Leave empty locally unless you want the 11:46/23:46 UTC update to
+      # call Space-Track.
+      SPACETRACK_USERNAME: ${SPACETRACK_USERNAME:-}
+      SPACETRACK_PASSWORD: ${SPACETRACK_PASSWORD:-}
+      # Plain http locally: a Secure cookie would never come back.
+      COOKIE_SECURE: "false"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mariadb:12.3@sha256:627879448e584e4483ca080e2278c504e222324a745185b4e313a4e9a5ae3bba
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+      MARIADB_DATABASE: gpdata
+      MARIADB_USER: gpdata
+      MARIADB_PASSWORD: ${MYSQL_PASSWORD:-gpdata}
+      MYSQL_HISTORY_DATABASE: sat_tle
+      TZ: UTC
+    command: ["--default-time-zone=+00:00"]
+    volumes:
+      - db-data:/var/lib/mysql
+      - ./db/init/00-databases.sh:/docker-entrypoint-initdb.d/00-databases.sh:ro
+      - ./db/init/01-schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./db/seed/10-satellites.sql:/docker-entrypoint-initdb.d/10-satellites.sql:ro
+      - ./db/seed/20-dev-admin.sql:/docker-entrypoint-initdb.d/20-dev-admin.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  db-data:

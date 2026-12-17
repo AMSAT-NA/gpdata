@@ -1,0 +1,91 @@
+# Dependabot: base image, compose images, GitHub Actions and the bulletin
+# generator's Python packages. Policy: docs/security-baseline.md and
+# docs/agents/IMAGE-UPDATES.md in AMSAT-NA/amsat-it-infra.
+#
+# No dependabot-automerge.yml yet: it needs a deploy workflow, and gpdata
+# has no deploy target yet (docs/agents/index.md). Until then Dependabot
+# PRs wait for review.
+version: 2
+updates:
+  - package-ecosystem: docker
+    directories:
+      - "/"
+    schedule:
+      interval: daily
+      time: "06:00"
+      timezone: "Etc/UTC"
+    cooldown:
+      # Wait before taking a release, so a malicious or broken version is
+      # usually pulled first. Security updates are not delayed.
+      # AMSAT standard: 3 days in every ecosystem. default-days only:
+      # Dependabot rejects semver-*-days for docker, docker-compose and
+      # github-actions.
+      default-days: 3
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      docker-minor-patch:
+        update-types: [minor, patch]
+    open-pull-requests-limit: 5
+  - package-ecosystem: docker-compose
+    directories:
+      - "/"
+    ignore:
+      # MariaDB: LTS releases only (12.3 now; 13.3 is the next planned LTS).
+      # 13.0-13.2 are rolling releases. Same list as satellite-status; a move
+      # to a new LTS is a planned upgrade with a backup, not a Dependabot merge.
+      - dependency-name: "mariadb"
+        versions: ["13.0", "13.0.x", "13.1", "13.1.x", "13.2", "13.2.x"]
+    schedule:
+      interval: daily
+      time: "06:00"
+      timezone: "Etc/UTC"
+    cooldown:
+      # Wait before taking a release, so a malicious or broken version is
+      # usually pulled first. Security updates are not delayed.
+      # AMSAT standard: 3 days in every ecosystem. default-days only:
+      # Dependabot rejects semver-*-days for docker, docker-compose and
+      # github-actions.
+      default-days: 3
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      docker-compose-minor-patch:
+        update-types: [minor, patch]
+    open-pull-requests-limit: 5
+  - package-ecosystem: github-actions
+    directories:
+      - "/"
+    schedule:
+      interval: weekly
+    cooldown:
+      # Wait before taking a release, so a malicious or broken version is
+      # usually pulled first. Security updates are not delayed.
+      # AMSAT standard: 3 days in every ecosystem. default-days only:
+      # Dependabot rejects semver-*-days for docker, docker-compose and
+      # github-actions.
+      default-days: 3
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      github-actions-minor-patch:
+        update-types: [minor, patch]
+    open-pull-requests-limit: 5
+  # Bulletin generator (jobs/requirements.txt).
+  - package-ecosystem: pip
+    directory: "/jobs"
+    schedule:
+      interval: weekly
+    cooldown:
+      # Wait before taking a release, so a malicious or broken version is
+      # usually pulled first. Security updates are not delayed.
+      # AMSAT standard: 3 days in every ecosystem. default-days only:
+      # Dependabot rejects semver-*-days for docker, docker-compose and
+      # github-actions.
+      default-days: 3
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      pip-minor-patch:
+        update-types: [minor, patch]
+    open-pull-requests-limit: 5
