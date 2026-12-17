@@ -1,0 +1,109 @@
+# Architecture and decisions
+
+gpdata publishes AMSAT's orbital elements for amateur satellites, in TLE,
+CCSDS OMM (JSON, XML, KVN) and SatPC32 formats, and gives admins web pages
+to manage the satellite list. Joe Fitzgerald (AMSAT Orbital Analysis)
+owns it. Until December 2026 it ran directly on newark192 (called orbdata
+on the old GitLab); this repository is its first home in git.
+
+## What runs
+
+Two containers (`docker-compose.yml`):
+
+| Container | What | Notes |
+|---|---|---|
+| `web` | `Dockerfile`: PHP 8.6 + Apache serving `web/`, plus the Python jobs in `jobs/` and the scheduler (supercronic) | One image, same pattern as satellite-status's API container |
+| `db` | `mariadb:12.3` | Two databases: `gpdata` (satellites, users) and `sat_tle` (element history, one table per satellite) |
+
+Jobs (`docker/crontab`, UTC):
+
+| When | Job | What |
+|---|---|---|
+| 11:46, 23:46 | `jobs/gpupdate.py` | Asks Space-Track for element sets created in the last day for every satellite with an object number; updates its `satellites` row and appends to `sat_tle.sat_<objnum>` (created on first use) |
+| 01:15, 13:15 and at container start | `docker/bin/generate-bulletins.sh` | Runs `Bulletin.py` for each format and `bulletinPC32.py` for SatPC32's XML, moving each file into place only if it succeeded |
+
+## Public URLs are an interface
+
+`/tle/current/daily-bulletin.txt` and `/gpdata/current/daily-bulletin.{json,xml,kvn}`
+and `/gpdata/current/daily-bulletinPC32.xml` (SatPC32 reads it line by
+line, so its layout matters) are fetched by other tools; satellite-status's
+daily gpdata sync reads the JSON. Don't move or rename them.
+
+## Configuration
+
+Everything comes from the environment (`.env.example`); `lib/bootstrap.php`
+reads it for PHP and `Bulletin.py` reads the same `MYSQL_*` variables.
+newark192 used `/home/kgolda/tle_settings.conf`, `website_settings.conf`,
+`stauth.py` (Space-Track login) and a second database login typed into
+`gpupdate.py`. The bulletin scripts still fall back to a
+`tle_settings.conf` beside them. Space-Track credentials are
+`SPACETRACK_USERNAME` / `SPACETRACK_PASSWORD`. No credentials in the repo: the repo is
+public.
+
+## Login model
+
+Admins sign in at `login.php` (bcrypt hashes in `users`, 15-minute sliding
+session in two cookies matched against `users.sessionId` and
+`users.expiry_time`).
+
+On newark192 the server never checked the session: the pages hid the admin
+controls in JavaScript, so `add-sat.php`, `edit-sat-api.php`, `sign-up.php`
+and `reset-db.php` worked for anyone. Now:
+
+- Every endpoint that changes data calls `gpdata_require_login()` (401) and
+  every admin page calls `gpdata_require_login_page()` (redirect to login).
+  New endpoints must do the same; `tests/smoke.sh` checks the existing ones.
+- A session counts only while `expiry_time` is in the future.
+- `sign-up.php` needs a signed-in user (login.php only ever offered it to
+  one). The first admin comes from the database dump, or locally from
+  `db/seed/20-dev-admin.sql`.
+- `reset-db.php` (empties `satellites`, drops every `sat_tle` table) was
+  removed.
+- The sign-in log moved out of the web root to `/var/log/gpdata/signin.log`;
+  Apache takes the client address from `X-Forwarded-For` (mod_remoteip,
+  private proxies only) so the log names the visitor, not Traefik.
+
+## Database
+
+The newark192 dump (MySQL 8.0) imports into MariaDB 12.3 unchanged
+(checked 2026-12-16, including the `utf8mb4_0900_ai_ci` collation).
+`db/init/` creates both databases and the `gpdata` tables on an empty
+volume. `db/seed/` (satellites as of 2026-12-16, a dev admin) is mounted by
+the local compose file only. Dumps hold user emails and password hashes:
+never commit one (`.gitignore` blocks `*.sql` at the root and `*.sql.gz`).
+
+## Testing
+
+`.github/workflows/ci.yml`: PHP/Python syntax, shellcheck, then the whole
+stack with the seed data and `tests/smoke.sh` (bulletins, files that must
+not be served, login enforcement, an admin round trip).
+
+## Repository security
+
+Per amsat-it-infra `REPO-SECURITY.md`: `dependabot.yml` (docker,
+docker-compose, github-actions, pip), CodeQL for `actions` and `python`
+(PHP isn't supported), SHA-pinned actions, digest-pinned images. The
+admin settings (Dependabot alerts and security updates, secret scanning,
+push protection) are a step for a repo admin. `dependabot-automerge.yml`,
+the deploy `notify` job and `daily-digest.yml` wait for a deploy target.
+
+## Still to do
+
+- **Space-Track account.** newark192 uses a personal account from the
+  student project. Production should use an AMSAT-owned account, stored as
+  a secret.
+- **Deploy target** (likely azure193 behind Traefik, decided by the IT
+  lead), then the deploy workflow, `deploy/docker-compose.yml`, backups of
+  the `db` volume and the rest of the image-update mechanism.
+- Carried over from newark192, unchanged: `edit-sat-api.php` refers to an
+  undefined `$mode`, so its history-log insert never runs;
+  `satpc32-download.php` warns on satellites without a TLE; `gpupdate.py`
+  only takes element sets created in the last day, so a missed run leaves
+  a gap in the history.
+- `gpupdate.py` on newark192 overwrote its database password with the
+  Space-Track one before opening the history connection; it only worked
+  because that connection had its own login. Fixed here.
+- Not brought over: `TLEUPD.py` and `orbdata/refresh.py` (older versions
+  of the updater, against a test database), `oliver-website/` (an old
+  satellite-status prototype), `kepbul.py` (the weekly Keplerian bulletin,
+  still run by hand from newark192).

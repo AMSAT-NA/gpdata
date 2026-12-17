@@ -1,0 +1,7 @@
+# Scheduled jobs for the web container, run by supercronic (see Dockerfile
+# and docker-entrypoint.sh). Times are UTC, the same as on newark192.
+#
+# New elements from Space-Track into satellites and the sat_tle history.
+46 11,23 * * * /opt/gpdata/venv/bin/python /opt/gpdata/jobs/gpupdate.py
+# Daily bulletins from the satellites table.
+15 1,13 * * * /opt/gpdata/bin/generate-bulletins.sh

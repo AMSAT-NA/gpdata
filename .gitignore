@@ -1,0 +1,5 @@
+.env
+*.sql.gz
+# Database dumps hold user data; only db/init and db/seed are committed.
+/*.sql
+__pycache__/
