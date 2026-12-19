@@ -16,8 +16,11 @@ services:
     # Sign-in log (SIGNIN_LOG) on the host, for fail2ban; the entrypoint
     # makes it writable by www-data. Host-only data goes under data/,
     # which the deploy never overwrites.
+    # The last successful Space-Track update (docker/bin/run-gpupdate.sh)
+    # goes in data/state, so health.php still knows it after a redeploy.
     volumes:
       - ./data/log:/var/log/gpdata
+      - ./data/state:/var/lib/gpdata
     depends_on:
       db:
         condition: service_healthy

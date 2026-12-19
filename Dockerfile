@@ -50,8 +50,8 @@ COPY docker/docker-entrypoint.sh /usr/local/bin/gpdata-entrypoint
 # Shared PHP code outside the web root (/var/www/lib), then the site.
 COPY lib/ /var/www/lib/
 COPY web/ /var/www/html/
-RUN mkdir -p /var/www/html/tle/current /var/www/html/gpdata/current /var/log/gpdata \
-    && chown -R www-data:www-data /var/www/html/tle /var/www/html/gpdata /var/log/gpdata
+RUN mkdir -p /var/www/html/tle/current /var/www/html/gpdata/current /var/log/gpdata /var/lib/gpdata \
+    && chown -R www-data:www-data /var/www/html/tle /var/www/html/gpdata /var/log/gpdata /var/lib/gpdata
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
     CMD curl -fsS -o /dev/null http://localhost/verify.php || exit 1

@@ -19,8 +19,11 @@ Jobs (`docker/crontab`, UTC):
 
 | When | Job | What |
 |---|---|---|
-| 11:46, 23:46 | `jobs/gpupdate.py` | Asks Space-Track for element sets created in the last day for every satellite with an object number; updates its `satellites` row and appends to `sat_tle.sat_<objnum>` (created on first use) |
+| 11:46, 23:46 | `docker/bin/run-gpupdate.sh` | Runs `jobs/gpupdate.py`: asks Space-Track for element sets created in the last day for every satellite with an object number; updates its `satellites` row and appends to `sat_tle.sat_<objnum>` (created on first use). On success, records the time in `/var/lib/gpdata/gpupdate.json` |
 | 01:15, 13:15 and at container start | `docker/bin/generate-bulletins.sh` | Runs `Bulletin.py` for each format and `bulletinPC32.py` for SatPC32's XML, moving each file into place only if it succeeded |
+
+`web/health.php` reports how old the last successful update and the
+bulletins are, for Uptime Kuma: [monitoring.md](monitoring.md).
 
 ## Public URLs are an interface
 
