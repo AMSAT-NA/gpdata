@@ -245,7 +245,7 @@ echo "
       <button style='margin-top:0;' onclick='window.location.href = document.getElementById(\"download\").value;' >Download</button>
       <label style='font-size: x-large; font-weight: bold;margin-top:32px;' for='unit'>Bulletin</label>
       <a href='$siteUrl/tle/current/daily-bulletin.txt'>TLE</a>
-      <a href='$siteUrl/gpdata/current'>GP Data</a>";
+      <a href='$siteUrl/#files'>GP Data</a>";
 echo "</div>";
 echo "<div class='right-pane'>";
 echo "<table>

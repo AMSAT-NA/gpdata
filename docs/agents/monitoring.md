@@ -84,6 +84,6 @@ shows each job's output (supercronic logs it), including
 
 ## Changing the schedule
 
-Change `docker/crontab`, the tables above, the README's schedule and, if
+Change `docker/crontab`, the tables above, the README's schedule, the landing page (`web/index.php`) and, if
 the interval changes, `HEALTH_STALE_AFTER_MINUTES` and the
 `schedule_utc` values in `web/health.php`, in the same PR.

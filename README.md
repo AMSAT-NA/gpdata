@@ -57,7 +57,7 @@ tests/smoke.sh
 
 | Path | What |
 |---|---|
-| `web/` | The PHP site (Apache document root), including `health.php` |
+| `web/` | The PHP site (Apache document root): `index.php` (landing page: source, schedule, files), `database.php` (satellite list), `health.php` |
 | `lib/bootstrap.php` | Configuration, database connection and login checks shared by every page (outside the web root) |
 | `jobs/` | `gpupdate.py` (new elements from Space-Track), `Bulletin.py` (bulletins: `--format tle\|json\|xml\|kvn`), `bulletinPC32.py` (SatPC32 XML) |
 | `docker/` | Entrypoint, schedule (`crontab`) and job scripts (`bin/`) for the web container |

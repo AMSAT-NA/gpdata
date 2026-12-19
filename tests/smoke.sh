@@ -13,8 +13,10 @@ check() { # expected actual label
 code() { curl -s -o /dev/null -w '%{http_code}' "$@"; }
 
 # Public pages and bulletins
-check 200 "$(code -L "$B/")" "home page"
-if curl -s -L "$B/" | grep -q "AO-07"; then echo "ok   home page lists satellites"; else echo "FAIL home page lists no satellites"; fail=1; fi
+check 200 "$(code "$B/")" "home page"
+if curl -s "$B/" | grep -q "daily-bulletin.json"; then echo "ok   home page lists the files"; else echo "FAIL home page lists no files"; fail=1; fi
+check 302 "$(code "$B/gpdata/current/")" "bulletin directory redirects to the file list"
+if curl -s -L "$B/database.php" | grep -q "AO-07"; then echo "ok   satellite list lists satellites"; else echo "FAIL satellite list lists no satellites"; fail=1; fi
 for p in /tle/current/daily-bulletin.txt /gpdata/current/daily-bulletin.json \
          /gpdata/current/daily-bulletin.xml /gpdata/current/daily-bulletin.kvn \
          /gpdata/current/daily-bulletinPC32.xml \
