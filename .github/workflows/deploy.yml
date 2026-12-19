@@ -141,6 +141,16 @@ jobs:
             "docker login amsatorg.azurecr.io --username '$ACR_USER' --password-stdin \
              && cd $DIR && docker compose pull && docker compose up -d --wait --wait-timeout 180"
 
+      # The app user must reach both databases (a failed db/init script
+      # leaves sat_tle missing behind a healthy container).
+      - name: Check both databases
+        run: |
+          ssh -i ~/.ssh/deploy_key "$TARGET" bash -s <<'ENDSSH'
+          cd /opt/services/gpdata
+          docker compose exec -T db sh -c \
+            'mariadb -h127.0.0.1 -u"$MARIADB_USER" -p"$MARIADB_PASSWORD" -e "USE $MARIADB_DATABASE; USE $MYSQL_HISTORY_DATABASE; SELECT 1"' </dev/null
+          ENDSSH
+
       # Through the public URL, so it checks DNS, Traefik and the
       # certificate too (up to 3 min: the first deploy waits for it).
       # The bulletins aren't checked: they are empty until the newark192

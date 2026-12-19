@@ -41,10 +41,10 @@ services:
       - db-data:/var/lib/mysql
       - ./db/init/00-databases.sh:/docker-entrypoint-initdb.d/00-databases.sh:ro
       - ./db/init/01-schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
-    # TCP to 127.0.0.1 as the app user, not healthcheck.sh: on azure193
-    # healthcheck.sh's socket login arrives from the bridge IP and is
-    # refused (amsat-it-infra CONVENTIONS.md, "App .env and MariaDB").
-    # The local docker-compose.yml keeps healthcheck.sh on purpose.
+    # TCP to 127.0.0.1 as the app user, not healthcheck.sh: with
+    # MYSQL_HOST=db in .env the client connects to db over TCP, where the
+    # healthcheck user (localhost only) is refused (amsat-it-infra
+    # GOTCHAS.md). The local docker-compose.yml uses the same check.
     healthcheck:
       test: ["CMD", "mariadb", "-h", "127.0.0.1", "-u", "${MYSQL_USER}", "-p${MYSQL_PASSWORD}", "--silent", "-e", "SELECT 1;"]
       interval: 5s
