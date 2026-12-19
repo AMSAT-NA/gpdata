@@ -1,0 +1,61 @@
+# Production stack on azure193, shipped to /opt/services/gpdata/ by
+# .github/workflows/deploy.yml together with .env (generated from the
+# repository's secrets) and db/init/. Traefik serves orbdata.amsat.org from
+# the labels below; nothing for gpdata lives in amsat-it-infra except the
+# DNS record.
+#
+# The local docker-compose.yml differs on purpose: it builds the image,
+# publishes port 8080 and loads db/seed/. Here the database starts empty
+# (schema only) and the newark192 dump is loaded into it by hand
+# (docs/agents/migration.md).
+services:
+  web:
+    image: amsatorg.azurecr.io/gpdata:latest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      MYSQL_HOST: db
+    # Sign-in log (SIGNIN_LOG) on the host, for fail2ban; the entrypoint
+    # makes it writable by www-data. Host-only data goes under data/,
+    # which the deploy never overwrites.
+    volumes:
+      - ./data/log:/var/log/gpdata
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - default
+      - traefik-public
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=traefik-public"
+      - "traefik.http.routers.gpdata.rule=Host(`orbdata.amsat.org`)"
+      - "traefik.http.routers.gpdata.entrypoints=websecure"
+      - "traefik.http.routers.gpdata.tls.certresolver=letsencrypt"
+      - "traefik.http.services.gpdata.loadbalancer.server.port=80"
+
+  db:
+    image: mariadb:12.3@sha256:627879448e584e4483ca080e2278c504e222324a745185b4e313a4e9a5ae3bba
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      TZ: UTC
+    command: ["--default-time-zone=+00:00"]
+    volumes:
+      - db-data:/var/lib/mysql
+      - ./db/init/00-databases.sh:/docker-entrypoint-initdb.d/00-databases.sh:ro
+      - ./db/init/01-schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  # Both databases (gpdata, sat_tle). Not backed up yet: see
+  # docs/agents/deploy.md.
+  db-data:
+
+networks:
+  traefik-public:
+    external: true

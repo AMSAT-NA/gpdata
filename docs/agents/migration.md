@@ -1,30 +1,51 @@
 # Moving off newark192
 
-newark192 is a development server (Joe's); gpdata is its main use. Steps
-to move the live service into containers:
+newark192 is a development server (Joe's); gpdata is its main use. The
+new home is azure193 at https://orbdata.amsat.org ([deploy.md](deploy.md)).
+Consumers today read `https://newark192.amsat.org/...`, so newark192 and
+azure193 can run side by side until the consumers move.
 
-1. **Deploy target chosen** and an AMSAT Space-Track account for
-   `SPACETRACK_USERNAME` / `SPACETRACK_PASSWORD`.
-2. **Fresh dump** on newark192, as a user with access to both databases:
+1. **DNS and secrets.** The `orbdata` record (amsat-it-infra, Terraform)
+   is applied, and the repository has the variables and secrets in
+   [deploy.md](deploy.md). Space-Track: newark192's login for now, an
+   AMSAT-owned account before newark192 is retired.
+2. **First deploy** (merge to `main`, or *Run workflow* on *Deploy*). It
+   starts with empty tables, so the site works but the bulletins are
+   empty and `gpupdate.py` has no satellites to update.
+3. **Fresh dump** on newark192, as a user with access to both databases:
    ```
    mysqldump -u <user> -p --single-transaction --no-tablespaces \
      --databases gpdata sat_tle | gzip > gpdata-dump-$(date +%F).sql.gz
    ```
-   Keep it private: it holds user emails and password hashes.
-3. **Start the new stack** with real secrets, then load the dump into the
-   `db` container:
+   Keep it private: it holds user emails and password hashes. Never
+   commit it or put it in an issue.
+4. **Load it on azure193**, then rebuild the bulletins:
    ```
-   gunzip -c gpdata-dump-*.sql.gz | docker compose exec -T db \
+   scp gpdata-dump-*.sql.gz azure193.amsat.org:
+   ssh azure193.amsat.org
+   cd /opt/services/gpdata
+   gunzip -c ~/gpdata-dump-*.sql.gz | docker compose exec -T db \
      sh -c 'mariadb -uroot -p"$MARIADB_ROOT_PASSWORD"'
+   docker compose restart web
+   rm ~/gpdata-dump-*.sql.gz
    ```
    The dump's `DROP TABLE IF EXISTS` lines replace the empty tables
    `db/init` created; its `CREATE DATABASE IF NOT EXISTS` keeps the
    databases and their grants.
-4. **Check** the bulletins against newark192's (same satellites, epochs at
-   least as new) and sign in as an existing admin.
-5. **Switch DNS / proxy** for the public URLs, stop the newark192 cron
-   jobs (Bulletin.py, bulletinPC32.py and gpupdate.py, the last in a user
-   crontab) so the two don't diverge, and keep
-   newark192's copy until the new one has run for a week.
-6. **Rotate** the newark192 database login (it was `admin`/`password`) and
-   the Space-Track credentials once the old copy is retired.
+5. **Check** https://orbdata.amsat.org/tle/current/daily-bulletin.txt and
+   `/gpdata/current/daily-bulletin.json` against newark192's (same
+   satellites, epochs at least as new), and sign in as an existing admin.
+   Both copies now update from Space-Track twice a day, so they stay in
+   step; satellite edits made on newark192 after the dump are not copied
+   (re-dump and re-load if there were any).
+6. **Switch the consumers**: `GPDATA_FEED_URL` in satellite-status and
+   satellite-pass-predictions becomes
+   `https://orbdata.amsat.org/gpdata/current/daily-bulletin.json`; tell
+   Joe and other users (SatPC32 users read
+   `/gpdata/current/daily-bulletinPC32.xml`) the new address.
+7. **Stop newark192**: its cron jobs (Bulletin.py, bulletinPC32.py and
+   gpupdate.py, the last in a user crontab) so admins only edit the new
+   copy, and keep newark192's data until the new one has run for a week.
+8. **Rotate** the newark192 database login (it was `admin`/`password`) and
+   move Space-Track to an AMSAT-owned account (the two secrets, then
+   re-run *Deploy*).

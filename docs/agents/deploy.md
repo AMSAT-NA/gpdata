@@ -1,0 +1,77 @@
+# Deploying to azure193
+
+gpdata runs on azure193 behind Traefik at **https://orbdata.amsat.org**,
+in `/opt/services/gpdata/`. Same pattern as satellite-pass-predictions and
+satellite-status: this repo owns its CD; amsat-it-infra owns only the DNS
+record (`orbdata` CNAME to azure193, proxied, in
+`terraform/resources/servers/azure193/dns.tf`).
+
+## What the workflow does
+
+`.github/workflows/deploy.yml`, on a push to `main` or *Run workflow*
+(and when `dependabot-automerge.yml` merges an update):
+
+1. Runs `ci.yml` as its gate.
+2. Builds the web image and pushes `amsatorg.azurecr.io/gpdata:<sha>` and
+   `:latest` (OIDC login, `AZURE_ACR_CLIENT_ID`).
+3. Writes `.env`, `deploy/docker-compose.yml` and `db/init/` to
+   `/opt/services/gpdata/` over SSH, then `docker compose pull` and
+   `up -d --wait`.
+4. Checks the public URL: login page served, files that must not be
+   served give 404, an anonymous write gives 401.
+5. Posts the result to Discord (`notify`).
+
+`ci.yml` runs on PRs only; on `main` it runs inside the deploy.
+
+## Variables and secrets
+
+Repository settings → Secrets and variables → Actions. Variables that
+are already organization variables need nothing.
+
+| Name | Kind | What |
+|---|---|---|
+| `AZURE_ACR_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `AZURE_ACR_NAME` | variable (org) | ACR push over OIDC; also the ACR pull user on the server |
+| `HOST_ADDRESS`, `HOST_USER` | variable | `azure193.amsat.org`, `github-deploy` (same values as satellite-pass-predictions) |
+| `HOST_DEPLOY_KEY` | secret | Private key of `github-deploy` (same as satellite-pass-predictions) |
+| `AZURE_ACR_CLIENT_SECRET` | secret | ACR pull on the server (same as satellite-pass-predictions) |
+| `MYSQL_PASSWORD` | secret | New password for the `gpdata` database user |
+| `MYSQL_ROOT_PASSWORD` | secret | New MariaDB root password (used to load the dump) |
+| `SPACETRACK_USERNAME`, `SPACETRACK_PASSWORD` | secret | Space-Track login for `gpupdate.py` |
+| `DISCORD_WEBHOOK_URL` | secret (org), Actions **and** Dependabot | Deploy and auto-merge posts; optional |
+| `GPDATA_SCHEDULER` | variable, optional | `off` stops the twice-daily jobs; default `on` |
+
+The deploy fails before touching the server if one of the four
+`MYSQL_*` / `SPACETRACK_*` secrets is empty. Compose reads `.env` values
+literally: passwords must not contain quotes, spaces or newlines.
+
+The database passwords only take effect on an **empty** `db-data` volume
+(the first deploy). Changing `MYSQL_PASSWORD` later also needs an
+`ALTER USER` in the database.
+
+Space-Track: the first deploy uses the login newark192 uses today (a
+personal account from the student project). Move to an AMSAT-owned
+account before newark192 is retired, by changing the two secrets and
+re-running the deploy.
+
+## On the server
+
+| Path | What |
+|---|---|
+| `/opt/services/gpdata/docker-compose.yml`, `.env`, `db/init/` | Written by every deploy |
+| `/opt/services/gpdata/data/log/signin.log` | Admin sign-ins, kept across deploys (fail2ban can read it) |
+| volume `gpdata_db-data` | Both databases (`gpdata`, `sat_tle`) |
+
+The bulletins live inside the web container and are rebuilt at every
+start, so losing the container loses nothing. The database is the only
+state, and **it is not backed up yet** (no backups exist on azure193; see
+`docs/backups.md` in amsat-it-infra). Until there is a backup job, take a
+dump before anything risky:
+
+```
+cd /opt/services/gpdata
+docker compose exec -T db sh -c \
+  'mariadb-dump -uroot -p"$MARIADB_ROOT_PASSWORD" --single-transaction --databases gpdata sat_tle' \
+  | gzip > ~/gpdata-$(date +%F).sql.gz
+```
+
+Moving the live service from newark192: [migration.md](migration.md).

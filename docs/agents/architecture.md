@@ -8,7 +8,7 @@ on the old GitLab); this repository is its first home in git.
 
 ## What runs
 
-Two containers (`docker-compose.yml`):
+Two containers (`docker-compose.yml` locally, `deploy/docker-compose.yml` on azure193 at orbdata.amsat.org):
 
 | Container | What | Notes |
 |---|---|---|
@@ -84,17 +84,18 @@ Per amsat-it-infra `REPO-SECURITY.md`: `dependabot.yml` (docker,
 docker-compose, github-actions, pip), CodeQL for `actions` and `python`
 (PHP isn't supported), SHA-pinned actions, digest-pinned images. The
 admin settings (Dependabot alerts and security updates, secret scanning,
-push protection) are a step for a repo admin. `dependabot-automerge.yml`,
-the deploy `notify` job and `daily-digest.yml` wait for a deploy target.
+push protection) are a step for a repo admin. Per `IMAGE-UPDATES.md`:
+`dependabot-automerge.yml` (checks `ci.yml`, deploys with `deploy.yml`),
+`daily-digest.yml` and the deploy's `notify` job.
 
 ## Still to do
 
 - **Space-Track account.** newark192 uses a personal account from the
-  student project. Production should use an AMSAT-owned account, stored as
-  a secret.
-- **Deploy target** (likely azure193 behind Traefik, decided by the IT
-  lead), then the deploy workflow, `deploy/docker-compose.yml`, backups of
-  the `db` volume and the rest of the image-update mechanism.
+  student project, and the first azure193 deploy uses the same one
+  (Matt, 2026-12-19). Switch the secrets to an AMSAT-owned account before
+  newark192 is retired.
+- **Backups** of the `db-data` volume on azure193 (none exist on azure193
+  yet). Deploying is in [deploy.md](deploy.md).
 - Carried over from newark192, unchanged: `edit-sat-api.php` refers to an
   undefined `$mode`, so its history-log insert never runs;
   `satpc32-download.php` warns on satellites without a TLE; `gpupdate.py`
