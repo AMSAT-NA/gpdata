@@ -61,23 +61,34 @@ status doesn't fail a deploy.
 ## Kuma monitors
 
 Set up by hand at kuma.amsat.org (Kuma's monitors are not in any repo;
-amsat-it-infra `docs/runbooks/deploy-service.md`). Interval 5 minutes and
-1 retry unless noted, so a single slow answer doesn't page anyone.
+amsat-it-infra `docs/runbooks/deploy-service.md`). Two monitors cover
+everything: one for uptime, one for freshness. Retries 1 on both, so a
+single slow answer doesn't page anyone.
 
-| Name | Type | URL | Check |
-|---|---|---|---|
-| gpdata - site | HTTP(s) | `https://orbdata.amsat.org/login.php` | 200 (interval 1 minute). Apache, Traefik, DNS and certificate |
-| gpdata - health | HTTP(s) - Json Query | `https://orbdata.amsat.org/health.php` | `status` == `ok`. Fails on the database, a stale update or stale bulletins |
-| gpdata - Space-Track update fresh | HTTP(s) - Json Query | `https://orbdata.amsat.org/health.php` | `update.fresh` == `true` |
-| gpdata - bulletins fresh | HTTP(s) - Json Query | `https://orbdata.amsat.org/health.php` | `bulletins.fresh` == `true` |
-| gpdata - JSON bulletin served | HTTP(s) - Keyword | `https://orbdata.amsat.org/gpdata/current/daily-bulletin.json` | Keyword `AMSAT_NAME`. The file satellite-status and satellite-pass-predictions read |
+| Name | Type | URL | Check | Interval |
+|---|---|---|---|---|
+| gpdata - site | HTTP(s) - Keyword | `https://orbdata.amsat.org/gpdata/current/daily-bulletin.json` | Keyword `AMSAT_NAME`. Certificate Expiry Notification on | 1 minute |
+| gpdata - health | HTTP(s) - Json Query | `https://orbdata.amsat.org/health.php` | Expression below, condition `==`, expected value `ok` | 5 minutes |
 
-`gpdata - health` alone covers everything; the two freshness monitors
-make the alert say which job stopped. If `update` is stale but
-`bulletins` is fresh, the bulletins are being rewritten from old data:
-look at the update first (usually the Space-Track login).
+`gpdata - site` covers DNS, the certificate, Traefik and Apache, and
+that the file satellite-status and satellite-pass-predictions read is
+being served with real content.
 
-When a freshness monitor fires: `docker compose logs web` on azure193
+`gpdata - health` uses this JSONata expression (Kuma 2):
+
+```
+status = "ok" ? "ok" : status & ": " & $join(reasons, ", ")
+```
+
+It passes only on `ok`. Otherwise Kuma's alert shows the result, so it
+says which job stopped, for example
+`JSON query does not pass (comparing stale: update_stale == ok)`. A
+database outage answers 503, which Kuma reports as a failed request.
+If `update_stale` shows without `bulletins_stale`, the bulletins are
+being rewritten from old data: look at the update first (usually the
+Space-Track login).
+
+When `gpdata - health` fires: `docker compose logs web` on azure193
 shows each job's output (supercronic logs it), including
 `run-gpupdate: gpupdate.py failed` or
 `generate-bulletins: <format> failed`.
