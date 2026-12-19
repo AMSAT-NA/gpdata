@@ -21,14 +21,14 @@ The `web` container runs two jobs (`docker/crontab`). Times are UTC:
 
 | UTC | Job |
 |---|---|
-| 01:15 | Bulletins rewritten from the database |
-| 11:46 | New element sets from Space-Track (`gpupdate.py`) |
-| 13:15 | Bulletins rewritten from the database |
-| 23:46 | New element sets from Space-Track (`gpupdate.py`) |
+| 11:46 | New element sets from Space-Track (`gpupdate.py`), then the bulletins rewritten |
+| 23:46 | New element sets from Space-Track (`gpupdate.py`), then the bulletins rewritten |
 
-The bulletins are also rewritten whenever the container starts. Each
-bulletin run publishes the elements the update before it fetched, about
-1.5 hours earlier.
+So the published files are updated **by 00:00 and 12:00 UTC** (the run
+takes a minute or two). The bulletins are also rewritten whenever the
+container starts. Space-Track has no release time of its own: 18 SDS
+updates elements through the day, and asks API users to query at most
+once an hour, not at the top or bottom of the hour.
 
 `/health.php` reports when each job last succeeded, and Uptime Kuma
 alerts about an hour after a missed run

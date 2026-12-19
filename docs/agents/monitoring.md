@@ -11,14 +11,16 @@ From `docker/crontab` (supercronic in the `web` container, UTC):
 
 | UTC | Job | Writes |
 |---|---|---|
-| 01:15 | `docker/bin/generate-bulletins.sh` | The five bulletin files, from the database as of the 23:46 update |
-| 11:46 | `docker/bin/run-gpupdate.sh` (runs `jobs/gpupdate.py`) | `satellites` rows, `sat_tle.sat_<objnum>` history, `/var/lib/gpdata/gpupdate.json` |
-| 13:15 | `docker/bin/generate-bulletins.sh` | The five bulletin files, from the 11:46 update |
-| 23:46 | `docker/bin/run-gpupdate.sh` | as at 11:46 |
+| 11:46, 23:46 | `docker/bin/run-gpupdate.sh` (runs `jobs/gpupdate.py`) | `satellites` rows, `sat_tle.sat_<objnum>` history, `/var/lib/gpdata/gpupdate.json` |
+| straight after, whether or not the update succeeded | `docker/bin/generate-bulletins.sh` | The five bulletin files |
 | container start | `docker/bin/generate-bulletins.sh` | The five bulletin files |
 
-Both jobs normally finish within a minute or two. The bulletins are
-written about 1.5 hours after each update. A failed update is not made
+Both normally finish within a minute or two, so the files are new by
+00:00 and 12:00 UTC, the times AMSAT can announce. Until 2026-12-19 the
+bulletins ran separately at 01:15 and 13:15 (copied from newark192), and
+satellite-pass-predictions fetched at 00:41 and 12:41, just before them.
+Consumers should fetch a few minutes after 00:00 and 12:00, not on the
+hour. A failed update is not made
 up later: `gpupdate.py` only asks Space-Track for element sets created in
 the last day, so two missed runs in a row leave a gap in the history.
 That's why a missed run should alert.
@@ -40,10 +42,8 @@ have finished:
 
 | Missed run | Stale from (UTC) |
 |---|---|
-| update 11:46 | about 12:47 |
-| update 23:46 | about 00:47 |
-| bulletins 01:15 | about 02:16 |
-| bulletins 13:15 | about 14:16 |
+| 11:46 (update, bulletins or both) | about 12:47 |
+| 23:46 | about 00:47 |
 
 `gpupdate.json` lives in `data/state/` on azure193 (mounted at
 `/var/lib/gpdata`), so it survives redeploys. Right after the first

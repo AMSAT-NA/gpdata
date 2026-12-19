@@ -110,7 +110,7 @@ echo json_encode([
         'age_minutes' => $bulletinAge,
         'fresh' => !$missing && $bulletinAge !== null && $bulletinAge <= $staleAfter,
         'files' => $bulletins,
-        'schedule_utc' => ['01:15', '13:15'],
+        'schedule_utc' => ['11:46', '23:46'],
     ],
     'commit' => getenv('APP_COMMIT_SHA') ?: null,
 ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n";
