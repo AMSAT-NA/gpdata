@@ -35,6 +35,13 @@ jobs:
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - name: Start the stack
         run: docker compose up -d --build --wait --wait-timeout 180
+      # A failed init script leaves a half-made database that still turns
+      # healthy after a restart, so check what db/init should have made.
+      - name: Both databases exist for the app user
+        run: |
+          docker compose exec -T db sh -c \
+            'mariadb -h127.0.0.1 -u"$MARIADB_USER" -p"$MARIADB_PASSWORD" -e "USE gpdata; USE ${MYSQL_HISTORY_DATABASE:-sat_tle}; SELECT 1"'
+          [ "$(docker inspect -f '{{.RestartCount}}' "$(docker compose ps -q db)")" = 0 ]
       - name: Smoke test
         run: tests/smoke.sh
       - name: Logs

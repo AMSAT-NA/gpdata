@@ -36,6 +36,10 @@ services:
       MARIADB_USER: gpdata
       MARIADB_PASSWORD: ${MYSQL_PASSWORD:-gpdata}
       MYSQL_HISTORY_DATABASE: sat_tle
+      # As on azure193, where both containers read the same .env: the
+      # mariadb client takes MYSQL_HOST as its default host, so the init
+      # scripts must not depend on it being unset.
+      MYSQL_HOST: db
       TZ: UTC
     command: ["--default-time-zone=+00:00"]
     volumes:
