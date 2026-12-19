@@ -104,6 +104,10 @@ push protection) are a step for a repo admin. Per `IMAGE-UPDATES.md`:
   `satpc32-download.php` warns on satellites without a TLE; `gpupdate.py`
   only takes element sets created in the last day, so a missed run leaves
   a gap in the history.
+- `gpupdate.py` never succeeded on azure193 until 2026-12-19: the
+  spacetrack library caches under `~/.cache`, and www-data's home
+  (`/var/www`) isn't writable. The image sets `XDG_CACHE_HOME=/var/cache/gpdata`.
+  Found by the first manual `run-gpupdate.sh` ([monitoring.md](monitoring.md)).
 - `gpupdate.py` on newark192 overwrote its database password with the
   Space-Track one before opening the history connection; it only worked
   because that connection had its own login. Fixed here.

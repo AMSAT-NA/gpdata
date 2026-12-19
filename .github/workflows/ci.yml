@@ -44,6 +44,11 @@ jobs:
           [ "$(docker inspect -f '{{.RestartCount}}' "$(docker compose ps -q db)")" = 0 ]
       - name: Smoke test
         run: tests/smoke.sh
+      # CI has no Space-Track login, so gpupdate.py can't run here. Check
+      # that the jobs' user can write the spacetrack cache (it couldn't on
+      # the first azure193 deploy: www-data's home isn't writable).
+      - name: Jobs can write their cache
+        run: docker compose exec -T -u www-data web sh -c 'mkdir -p "$XDG_CACHE_HOME/spacetrack" && test -w "$XDG_CACHE_HOME/spacetrack"'
       - name: Logs
         if: always()
         run: docker compose logs
