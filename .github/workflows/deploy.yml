@@ -65,7 +65,7 @@ jobs:
     runs-on: ubuntu-latest
     needs: push
     env:
-      SITE_URL: https://orbdata.amsat.org
+      SITE_URL: ${{ vars.SITE_URL }}
       TARGET: ${{ vars.HOST_USER }}@${{ vars.HOST_ADDRESS }}
       DIR: /opt/services/gpdata
     steps:
@@ -81,39 +81,46 @@ jobs:
           chmod 600 ~/.ssh/deploy_key
           ssh-keyscan -H "$HOST_ADDRESS" >> ~/.ssh/known_hosts
 
-      # Secrets come in through env, never pasted into the script. Compose
-      # reads .env values literally, so a password must not contain
-      # quotes, spaces or newlines.
-      - name: Generate .env
+      # Same .env as satellite-status (amsat-it-infra CONVENTIONS.md,
+      # "App .env and MariaDB"): names in variables, passwords in secrets,
+      # root password random, auto-upgrade on. Secrets come in through
+      # env, never pasted into the script. Compose reads .env values
+      # literally, so a value must not contain quotes, spaces or newlines.
+      - name: Generate .env from secrets and variables
         env:
+          MYSQL_HOST: ${{ vars.MYSQL_HOST }}
+          MYSQL_USER: ${{ vars.MYSQL_USER }}
+          MYSQL_DATABASE: ${{ vars.MYSQL_DATABASE }}
+          MYSQL_HISTORY_DATABASE: ${{ vars.MYSQL_HISTORY_DATABASE }}
           MYSQL_PASSWORD: ${{ secrets.MYSQL_PASSWORD }}
           SPACETRACK_USERNAME: ${{ secrets.SPACETRACK_USERNAME }}
           SPACETRACK_PASSWORD: ${{ secrets.SPACETRACK_PASSWORD }}
+          GPDATA_SCHEDULER: ${{ vars.GPDATA_SCHEDULER || 'on' }}
         run: |
-          for v in MYSQL_PASSWORD SPACETRACK_USERNAME SPACETRACK_PASSWORD; do
-            [ -n "$(printenv "$v")" ] || { echo "::error title=secrets::$v is not set"; exit 1; }
+          for v in SITE_URL MYSQL_HOST MYSQL_USER MYSQL_DATABASE MYSQL_HISTORY_DATABASE \
+                   MYSQL_PASSWORD SPACETRACK_USERNAME SPACETRACK_PASSWORD; do
+            [ -n "$(printenv "$v")" ] || { echo "::error title=config::$v is not set"; exit 1; }
           done
           umask 077
           {
             echo "SITE_URL=$SITE_URL"
-            echo "COOKIE_SECURE=true"
-            echo "MYSQL_USER=gpdata"
+            echo "MYSQL_HOST=$MYSQL_HOST"
+            echo "MYSQL_USER=$MYSQL_USER"
             echo "MYSQL_PASSWORD=$MYSQL_PASSWORD"
-            echo "MYSQL_DATABASE=gpdata"
-            echo "MYSQL_HISTORY_DATABASE=sat_tle"
-            # Root gets a random password nobody knows, as in satellite-status;
-            # the gpdata user owns both databases.
+            echo "MYSQL_DATABASE=$MYSQL_DATABASE"
+            echo "MYSQL_HISTORY_DATABASE=$MYSQL_HISTORY_DATABASE"
             echo "MARIADB_RANDOM_ROOT_PASSWORD=yes"
-            echo "MARIADB_DATABASE=gpdata"
-            echo "MARIADB_USER=gpdata"
-            echo "MARIADB_PASSWORD=$MYSQL_PASSWORD"
             echo "MARIADB_AUTO_UPGRADE=1"
-            echo "SPACETRACK_USERNAME=$SPACETRACK_USERNAME"
-            echo "SPACETRACK_PASSWORD=$SPACETRACK_PASSWORD"
-            echo "SIGNIN_LOG=/var/log/gpdata/signin.log"
-            echo "GPDATA_SCHEDULER=${{ vars.GPDATA_SCHEDULER || 'on' }}"
+            echo "MARIADB_DATABASE=$MYSQL_DATABASE"
+            echo "MARIADB_USER=$MYSQL_USER"
+            echo "MARIADB_PASSWORD=$MYSQL_PASSWORD"
             echo "APP_COMMIT_SHA=$GITHUB_SHA"
             echo "APP_DEPLOYED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo "COOKIE_SECURE=true"
+            echo "SIGNIN_LOG=/var/log/gpdata/signin.log"
+            echo "GPDATA_SCHEDULER=$GPDATA_SCHEDULER"
+            echo "SPACETRACK_USERNAME=$SPACETRACK_USERNAME"
+            echo "SPACETRACK_PASSWORD=$SPACETRACK_PASSWORD"
           } > /tmp/gpdata.env
 
       # data/ (the sign-in log) stays on the server untouched.

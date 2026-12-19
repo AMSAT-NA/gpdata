@@ -13,8 +13,6 @@ services:
     image: amsatorg.azurecr.io/gpdata:latest
     restart: unless-stopped
     env_file: .env
-    environment:
-      MYSQL_HOST: db
     # Sign-in log (SIGNIN_LOG) on the host, for fail2ban; the entrypoint
     # makes it writable by www-data. Host-only data goes under data/,
     # which the deploy never overwrites.
@@ -38,15 +36,17 @@ services:
     image: mariadb:12.3@sha256:627879448e584e4483ca080e2278c504e222324a745185b4e313a4e9a5ae3bba
     restart: unless-stopped
     env_file: .env
-    environment:
-      TZ: UTC
     command: ["--default-time-zone=+00:00"]
     volumes:
       - db-data:/var/lib/mysql
       - ./db/init/00-databases.sh:/docker-entrypoint-initdb.d/00-databases.sh:ro
       - ./db/init/01-schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    # TCP to 127.0.0.1 as the app user, not healthcheck.sh: on azure193
+    # healthcheck.sh's socket login arrives from the bridge IP and is
+    # refused (amsat-it-infra CONVENTIONS.md, "App .env and MariaDB").
+    # The local docker-compose.yml keeps healthcheck.sh on purpose.
     healthcheck:
-      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      test: ["CMD", "mariadb", "-h", "127.0.0.1", "-u", "${MYSQL_USER}", "-p${MYSQL_PASSWORD}", "--silent", "-e", "SELECT 1;"]
       interval: 5s
       timeout: 5s
       retries: 20
