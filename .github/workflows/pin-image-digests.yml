@@ -22,7 +22,7 @@ jobs:
       contents: write   # commit the pins back to the branch
       actions: write    # re-run the branch's checks on the pinned commit
     env:
-      PIN_PATHS: "Dockerfile docker-compose.yml"
+      PIN_PATHS: "Dockerfile docker-compose.yml deploy/docker-compose.yml"
       RECHECK_WORKFLOW: "ci.yml"
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:

@@ -1,13 +1,13 @@
 name: CI
 
 # Builds the web image, starts the stack with the seed data and runs the
-# smoke test. Also the checks workflow for Dependabot PRs and for
-# pin-image-digests.yml (RECHECK_WORKFLOW).
+# smoke test. The checks workflow for PRs, Dependabot PRs
+# (dependabot-automerge.yml) and pin-image-digests.yml (RECHECK_WORKFLOW).
+# On main, deploy.yml calls it as its gate instead of it running on push.
 
 on:
   pull_request:
-  push:
-    branches: [main]
+  workflow_call:
   workflow_dispatch:
 
 permissions:

@@ -2,9 +2,9 @@
 # generator's Python packages. Policy: docs/security-baseline.md and
 # docs/agents/IMAGE-UPDATES.md in AMSAT-NA/amsat-it-infra.
 #
-# No dependabot-automerge.yml yet: it needs a deploy workflow, and gpdata
-# has no deploy target yet (docs/agents/index.md). Until then Dependabot
-# PRs wait for review.
+# dependabot-automerge.yml merges digest, patch and minor updates once
+# ci.yml passes and starts deploy.yml; majors and MariaDB minors wait for
+# review.
 version: 2
 updates:
   - package-ecosystem: docker
@@ -30,6 +30,7 @@ updates:
   - package-ecosystem: docker-compose
     directories:
       - "/"
+      - "/deploy"
     ignore:
       # MariaDB: LTS releases only (12.3 now; 13.3 is the next planned LTS).
       # 13.0-13.2 are rolling releases. Same list as satellite-status; a move

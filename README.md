@@ -44,6 +44,7 @@ tests/smoke.sh
 | `docker/` | Entrypoint, schedule and bulletin script for the web container |
 | `db/init/` | Database and schema, run on an empty database volume |
 | `db/seed/` | Local development data |
+| `deploy/` | Production compose file for azure193 ([docs/agents/deploy.md](docs/agents/deploy.md)) |
 | `docs/agents/` | How it's built and why; start with [index.md](docs/agents/index.md) |
 
 ## Configuration
@@ -54,5 +55,5 @@ commit credentials or database dumps: this repository is public.
 ## Contributing
 
 Changes go through pull requests to `main`; CI builds the image and runs
-the smoke test. AMSAT-wide conventions are in
+the smoke test. A merge to `main` deploys to https://orbdata.amsat.org. AMSAT-wide conventions are in
 [AMSAT-NA/amsat-it-infra](https://github.com/AMSAT-NA/amsat-it-infra/tree/main/docs/agents).

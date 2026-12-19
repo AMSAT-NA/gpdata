@@ -1,0 +1,93 @@
+# Deploying to azure193
+
+gpdata runs on azure193 behind Traefik at **https://orbdata.amsat.org**,
+in `/opt/services/gpdata/`. Same pattern as satellite-pass-predictions and
+satellite-status: this repo owns its CD; amsat-it-infra owns only the DNS
+record (`orbdata` CNAME to azure193, proxied, in
+`terraform/resources/servers/azure193/dns.tf`).
+
+## What the workflow does
+
+`.github/workflows/deploy.yml`, on a push to `main` or *Run workflow*
+(and when `dependabot-automerge.yml` merges an update):
+
+1. Runs `ci.yml` as its gate.
+2. Builds the web image and pushes `amsatorg.azurecr.io/gpdata:<sha>` and
+   `:latest` (OIDC login, `AZURE_ACR_CLIENT_ID`).
+3. Writes `.env`, `deploy/docker-compose.yml` and `db/init/` to
+   `/opt/services/gpdata/` over SSH, then `docker compose pull` and
+   `up -d --wait`.
+4. Checks the public URL: login page served, files that must not be
+   served give 404, an anonymous write gives 401.
+5. Posts the result to Discord (`notify`).
+
+`ci.yml` runs on PRs only; on `main` it runs inside the deploy.
+
+## Variables and secrets
+
+The `.env` follows the AMSAT convention modelled on satellite-status
+(amsat-it-infra `docs/agents/CONVENTIONS.md`, "App .env and MariaDB"):
+non-secret names in repository variables, passwords in secrets, root
+password random, `MARIADB_AUTO_UPGRADE=1`, `APP_COMMIT_SHA` and
+`APP_DEPLOYED_AT` from the run.
+
+Repository settings → Secrets and variables → Actions. Variables that
+are already organization variables need nothing.
+
+| Name | Kind | Value |
+|---|---|---|
+| `AZURE_ACR_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `AZURE_ACR_NAME` | variable (org) | ACR push over OIDC; also the ACR pull user on the server |
+| `HOST_ADDRESS`, `HOST_USER` | variable | `azure193.amsat.org`, `github-deploy` (as in satellite-pass-predictions) |
+| `SITE_URL` | variable | `https://orbdata.amsat.org` |
+| `MYSQL_HOST` | variable | `db` |
+| `MYSQL_USER` | variable | `gpdata` |
+| `MYSQL_DATABASE` | variable | `gpdata` (must match: the newark192 dump says `USE gpdata`) |
+| `MYSQL_HISTORY_DATABASE` | variable | `sat_tle` (must match: the dump says `USE sat_tle`) |
+| `GPDATA_SCHEDULER` | variable, optional | `off` stops the twice-daily jobs; default `on` |
+| `HOST_DEPLOY_KEY` | secret | Private key of `github-deploy` (as in satellite-pass-predictions) |
+| `AZURE_ACR_CLIENT_SECRET` | secret | ACR pull on the server (as in satellite-pass-predictions) |
+| `MYSQL_PASSWORD` | secret | New password for the app user, which owns both databases |
+| `SPACETRACK_USERNAME`, `SPACETRACK_PASSWORD` | secret | Space-Track login for `gpupdate.py` |
+| `DISCORD_WEBHOOK_URL` | secret (org), Actions **and** Dependabot | Deploy and auto-merge posts; optional |
+
+The deploy stops before touching the server if any of these but
+`GPDATA_SCHEDULER` is empty. Compose reads `.env` values literally:
+values must not contain quotes, spaces or newlines.
+
+There is no root password secret: MariaDB gives root a random password
+nobody knows when it creates the database (`MARIADB_RANDOM_ROOT_PASSWORD`),
+and loading or dumping data uses the app user. `MYSQL_PASSWORD` only
+takes effect on an **empty** `db-data` volume (the first deploy);
+changing it later also needs an `ALTER USER` in the database.
+
+The `db` healthcheck in `deploy/docker-compose.yml` connects over TCP to
+127.0.0.1 as the app user, because `healthcheck.sh` is refused on
+azure193; the local compose file keeps `healthcheck.sh`.
+
+Space-Track: the first deploy uses the login newark192 uses today (a
+personal account from the student project). Move to an AMSAT-owned
+account before newark192 is retired, by changing the two secrets and
+re-running the deploy.
+
+## On the server
+
+| Path | What |
+|---|---|
+| `/opt/services/gpdata/docker-compose.yml`, `.env`, `db/init/` | Written by every deploy |
+| `/opt/services/gpdata/data/log/signin.log` | Admin sign-ins, kept across deploys (fail2ban can read it) |
+| volume `gpdata_db-data` | Both databases (`gpdata`, `sat_tle`) |
+
+The bulletins live inside the web container and are rebuilt at every
+start, so losing the container loses nothing. The database is the only
+state, and **it is not backed up yet** (no backups exist on azure193; see
+`docs/backups.md` in amsat-it-infra). Until there is a backup job, take a
+dump before anything risky:
+
+```
+cd /opt/services/gpdata
+docker compose exec -T db sh -c \
+  'mariadb-dump -u"$MARIADB_USER" -p"$MARIADB_PASSWORD" --single-transaction --databases gpdata sat_tle' \
+  | gzip > ~/gpdata-$(date +%F).sql.gz
+```
+
+Moving the live service from newark192: [migration.md](migration.md).

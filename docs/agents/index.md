@@ -6,4 +6,5 @@ this folder says nothing, follow `docs/agents/` in
 (conventions, repository security, image updates).
 
 * [architecture.md](architecture.md) - What runs where, configuration, the login model, the database, what is still to do
+* [deploy.md](deploy.md) - Deploying to azure193 (orbdata.amsat.org): the workflow, variables and secrets, what lives on the server
 * [migration.md](migration.md) - Moving the live service off newark192
