@@ -97,8 +97,12 @@ td code { white-space: nowrap; }
   display: inline-block; margin-top: .5rem; padding: .55rem 1rem; border-radius: 6px;
   background: var(--accent); color: var(--card); text-decoration: none; font-weight: 600;
 }
+.latest { text-align: center; }
+.latest h2 { margin-bottom: 1rem; }
+.latest .status { max-width: 760px; margin: 0 auto; }
+.latest .status > div { padding: 1rem; }
 .badge {
-  display: inline-block; margin: 0 0 1rem; padding: .5rem 1.1rem; border-radius: 999px;
+  display: inline-block; margin: 0 0 1.25rem; padding: .5rem 1.1rem; border-radius: 999px;
   font-size: 1.15rem; font-weight: 700; color: #fff;
 }
 .badge.ok { background: #1e7d32; }
@@ -118,7 +122,7 @@ footer { color: var(--muted); font-size: .9rem; text-align: center; }
 </header>
 <main>
 
-<section>
+<section class="latest">
   <h2>Latest</h2>
 <?php if ($isCurrent): ?>
   <p class="badge ok">GP Data Current</p>
