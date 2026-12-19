@@ -32,6 +32,13 @@ and `/gpdata/current/daily-bulletinPC32.xml` (SatPC32 reads it line by
 line, so its layout matters) are fetched by other tools; satellite-status's
 daily gpdata sync reads the JSON. Don't move or rename them.
 
+`/` (`web/index.php`) is the public landing page: data source, schedule,
+these files and a link to the satellite list (`database.php`, which used
+to be `/`). It reads no database, so it answers when the database is
+down. The bulletin directories (`/tle/`, `/gpdata/`, `.../current/`) have
+an `index.php` that redirects to its file list. Keep its schedule and file
+list in step with `docker/crontab` and `generate-bulletins.sh`.
+
 ## Configuration
 
 Everything comes from the environment (`.env.example`); `lib/bootstrap.php`
