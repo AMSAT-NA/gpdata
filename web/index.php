@@ -139,8 +139,10 @@ footer { color: var(--muted); font-size: .9rem; text-align: center; }
 <?php endforeach; ?>
   </table>
   <p>The addresses stay the same; only the contents change. The OMM files list every active
-  satellite. The TLE bulletin lists those with catalog numbers up to 69999, because the TLE format
-  can't hold the newer, longer numbers.</p>
+  satellite. The TLE format has room for five-digit catalog numbers only, so the TLE bulletin
+  lists satellites numbered up to 69999. The five-digit catalog ran out there in July 2026
+  (70000&ndash;99999 is kept for temporary and analyst objects), and newer objects are numbered
+  100000 and up, so they appear in the OMM files only.</p>
   <p>You can also browse the satellite list and download elements for single satellites.</p>
   <a class="button" href="<?= $h($siteUrl) ?>/database.php">Browse the satellite list</a>
 </section>
