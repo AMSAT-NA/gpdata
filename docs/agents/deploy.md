@@ -18,7 +18,8 @@ record (`orbdata` CNAME to azure193, proxied, in
    `/opt/services/gpdata/` over SSH, then `docker compose pull` and
    `up -d --wait`.
 4. Checks the public URL: login page served, files that must not be
-   served give 404, an anonymous write gives 401.
+   served give 404, an anonymous write gives 401, `health.php` gives 200
+   (`stale` is allowed: Kuma watches freshness, [monitoring.md](monitoring.md)).
 5. Posts the result to Discord (`notify`).
 
 `ci.yml` runs on PRs only; on `main` it runs inside the deploy.
@@ -52,6 +53,7 @@ are already organization variables need nothing.
 | `MYSQL_DATABASE` | variable | `gpdata` (must match: the newark192 dump says `USE gpdata`) |
 | `MYSQL_HISTORY_DATABASE` | variable | `sat_tle` (must match: the dump says `USE sat_tle`) |
 | `GPDATA_SCHEDULER` | variable, optional | `off` stops the twice-daily jobs; default `on` |
+| `HEALTH_STALE_AFTER_MINUTES` | not set | `health.php` default 780 is right for the 12-hour schedule; set it in `.env.example` and the deploy only if the schedule changes |
 | `HOST_DEPLOY_KEY` | secret | Private key of `github-deploy` (as in satellite-pass-predictions) |
 | `AZURE_ACR_CLIENT_SECRET` | secret | ACR pull on the server (as in satellite-pass-predictions) |
 | `MYSQL_PASSWORD` | secret | New password for the app user, which owns both databases |
@@ -70,7 +72,7 @@ changing it later also needs an `ALTER USER` in the database.
 
 The `db` healthcheck in `deploy/docker-compose.yml` connects over TCP to
 127.0.0.1 as the app user, because `healthcheck.sh` is refused on
-azure193; the local compose file keeps `healthcheck.sh`.
+azure193; the local compose file uses the same check.
 
 Space-Track: the first deploy uses the login newark192 uses today (a
 personal account from the student project). Move to an AMSAT-owned
@@ -83,6 +85,7 @@ re-running the deploy.
 |---|---|
 | `/opt/services/gpdata/docker-compose.yml`, `.env`, `db/init/` | Written by every deploy |
 | `/opt/services/gpdata/data/log/signin.log` | Admin sign-ins, kept across deploys (fail2ban can read it) |
+| `/opt/services/gpdata/data/state/gpupdate.json` | When the Space-Track update last succeeded, for `health.php`; kept across deploys |
 | volume `gpdata_db-data` | Both databases (`gpdata`, `sat_tle`) |
 
 The bulletins live inside the web container and are rebuilt at every

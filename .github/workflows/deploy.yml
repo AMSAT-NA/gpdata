@@ -167,6 +167,11 @@ jobs:
           # Writes refuse visitors who aren't signed in.
           S=$(curl -s -o /dev/null -w "%{http_code}" -X POST -d 'AMSAT_NAME=X' "$SITE_URL/add-sat.php")
           echo "POST /add-sat.php -> $S"; [ "$S" = "401" ]
+          # Health answers (200 ok or stale; 503 only if the database is
+          # unreachable). Stale isn't a failed deploy: Uptime Kuma watches
+          # freshness (docs/agents/monitoring.md).
+          S=$(curl -s -o /tmp/health -w "%{http_code}" "$SITE_URL/health.php")
+          echo "/health.php -> $S"; cat /tmp/health; [ "$S" = "200" ]
 
   # ── Discord: deploy result ───────────────────────────────────────────────────
   # Needs the DISCORD_WEBHOOK_URL Actions secret (org-level). Silent if unset.

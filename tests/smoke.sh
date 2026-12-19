@@ -26,6 +26,12 @@ if curl -s "$B/gpdata/current/daily-bulletin.json" | python3 -c 'import json,sys
 if curl -s "$B/tle/current/daily-bulletin.txt" | grep -q "^1  7530U"; then
     echo "ok   TLE bulletin has AO-07"; else echo "FAIL TLE bulletin"; fail=1; fi
 
+# Health: 200 with a status. CI runs without the schedule or Space-Track,
+# so the update is never recorded and the status is "stale", not "ok".
+check 200 "$(code "$B/health.php")" "GET /health.php"
+if curl -s "$B/health.php" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["status"] in ("ok","stale"), d; assert d["database"]["ok"], d; assert d["bulletins"]["oldest_written"], d'; then
+    echo "ok   health reports database and bulletins"; else echo "FAIL health"; fail=1; fi
+
 # Files that must not be served
 for p in /reset-db.php /signin-log.log /website_settings.conf /../lib/bootstrap.php; do
     check 404 "$(code "$B$p")" "GET $p is not served"

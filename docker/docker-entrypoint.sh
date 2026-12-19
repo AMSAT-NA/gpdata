@@ -11,6 +11,10 @@ mkdir -p /var/log/gpdata
 chown www-data:www-data /var/log/gpdata
 touch /var/log/gpdata/signin.log
 chown www-data:www-data /var/log/gpdata/signin.log
+# Last-success record of the Space-Track update (run-gpupdate.sh), read by
+# health.php. A host mount on azure193, so it can arrive owned by root.
+mkdir -p "${GPDATA_STATE_DIR:-/var/lib/gpdata}"
+chown www-data:www-data "${GPDATA_STATE_DIR:-/var/lib/gpdata}"
 
 # A new container has no bulletins until the next scheduled run, so write
 # them now. Failure (e.g. the database still starting) isn't fatal: the

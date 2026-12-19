@@ -1,7 +1,10 @@
 # Scheduled jobs for the web container, run by supercronic (see Dockerfile
 # and docker-entrypoint.sh). Times are UTC, the same as on newark192.
+# README.md ("Schedule") and the Uptime Kuma checks in
+# docs/agents/monitoring.md follow these times: change them together.
 #
 # New elements from Space-Track into satellites and the sat_tle history.
-46 11,23 * * * /opt/gpdata/venv/bin/python /opt/gpdata/jobs/gpupdate.py
-# Daily bulletins from the satellites table.
+# The wrapper records the last success for web/health.php.
+46 11,23 * * * /opt/gpdata/bin/run-gpupdate.sh
+# Daily bulletins from the satellites table (also run at container start).
 15 1,13 * * * /opt/gpdata/bin/generate-bulletins.sh

@@ -15,6 +15,25 @@ plus a browsable satellite list with per-satellite downloads, and admin
 pages for adding and editing satellites. Maintained by Joe Fitzgerald
 (AMSAT Orbital Analysis).
 
+## Schedule
+
+The `web` container runs two jobs (`docker/crontab`). Times are UTC:
+
+| UTC | Job |
+|---|---|
+| 01:15 | Bulletins rewritten from the database |
+| 11:46 | New element sets from Space-Track (`gpupdate.py`) |
+| 13:15 | Bulletins rewritten from the database |
+| 23:46 | New element sets from Space-Track (`gpupdate.py`) |
+
+The bulletins are also rewritten whenever the container starts. Each
+bulletin run publishes the elements the update before it fetched, about
+1.5 hours earlier.
+
+`/health.php` reports when each job last succeeded, and Uptime Kuma
+alerts about an hour after a missed run
+([docs/agents/monitoring.md](docs/agents/monitoring.md)).
+
 ## Run it locally
 
 Needs Docker.
@@ -38,10 +57,10 @@ tests/smoke.sh
 
 | Path | What |
 |---|---|
-| `web/` | The PHP site (Apache document root) |
+| `web/` | The PHP site (Apache document root), including `health.php` |
 | `lib/bootstrap.php` | Configuration, database connection and login checks shared by every page (outside the web root) |
 | `jobs/` | `gpupdate.py` (new elements from Space-Track), `Bulletin.py` (bulletins: `--format tle\|json\|xml\|kvn`), `bulletinPC32.py` (SatPC32 XML) |
-| `docker/` | Entrypoint, schedule and bulletin script for the web container |
+| `docker/` | Entrypoint, schedule (`crontab`) and job scripts (`bin/`) for the web container |
 | `db/init/` | Database and schema, run on an empty database volume |
 | `db/seed/` | Local development data |
 | `deploy/` | Production compose file for azure193 ([docs/agents/deploy.md](docs/agents/deploy.md)) |
