@@ -3,8 +3,11 @@
 # README.md ("Schedule") and the Uptime Kuma checks in
 # docs/agents/monitoring.md follow these times: change them together.
 #
-# New elements from Space-Track into satellites and the sat_tle history.
-# The wrapper records the last success for web/health.php.
-46 11,23 * * * /opt/gpdata/bin/run-gpupdate.sh
-# Daily bulletins from the satellites table (also run at container start).
-15 1,13 * * * /opt/gpdata/bin/generate-bulletins.sh
+# New elements from Space-Track into satellites and the sat_tle history
+# (the wrapper records the last success for web/health.php), then the
+# bulletins from the satellites table, so the public files are new by
+# 00:00 and 12:00 UTC. The bulletins run even if the update failed, to
+# pick up admin edits. :46 because Space-Track asks for a minute that
+# isn't the top or bottom of the hour, and at most one GP query an hour.
+# The bulletins are also written at container start.
+46 11,23 * * * /opt/gpdata/bin/run-gpupdate.sh; /opt/gpdata/bin/generate-bulletins.sh
