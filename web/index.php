@@ -41,6 +41,10 @@ $files = [
     ['OMM, KVN', '/gpdata/current/daily-bulletin.kvn', 'The same elements as CCSDS OMM keyword = value text.'],
     ['OMM, XML for SatPC32', '/gpdata/current/daily-bulletinPC32.xml', 'An XML layout SatPC32 reads. Use this one in SatPC32.'],
 ];
+// "Current" while the bulletins are younger than one 12-hour publish
+// interval plus 15 minutes, so a normal run never turns it red.
+$currentFor = 12 * 3600 + 15 * 60;
+$isCurrent = $published !== null && time() - $published < $currentFor;
 $h = fn(string $s): string => htmlspecialchars($s, ENT_QUOTES);
 ?>
 <!DOCTYPE html>
@@ -93,6 +97,12 @@ td code { white-space: nowrap; }
   display: inline-block; margin-top: .5rem; padding: .55rem 1rem; border-radius: 6px;
   background: var(--accent); color: var(--card); text-decoration: none; font-weight: 600;
 }
+.badge {
+  display: inline-block; margin: 0 0 1rem; padding: .5rem 1.1rem; border-radius: 999px;
+  font-size: 1.15rem; font-weight: 700; color: #fff;
+}
+.badge.ok { background: #1e7d32; }
+.badge.stale { background: #c62828; }
 footer { color: var(--muted); font-size: .9rem; text-align: center; }
 @media (max-width: 640px) { .what { display: none; } td code { white-space: normal; word-break: break-all; } }
 </style>
@@ -110,6 +120,11 @@ footer { color: var(--muted); font-size: .9rem; text-align: center; }
 
 <section>
   <h2>Latest</h2>
+<?php if ($isCurrent): ?>
+  <p class="badge ok">GP Data Current</p>
+<?php else: ?>
+  <p class="badge stale">GP Data Not Current</p>
+<?php endif; ?>
   <div class="status">
     <div><div class="label">Bulletins published</div><div class="value"><?= $h(gpdata_when($published)) ?></div></div>
     <div><div class="label">Last retrieval from Space-Track</div><div class="value"><?= $h(gpdata_when($updateTime)) ?></div></div>
@@ -133,7 +148,7 @@ footer { color: var(--muted); font-size: .9rem; text-align: center; }
 <?php foreach ($files as [$name, $path, $what]): ?>
     <tr>
       <td><?= $h($name) ?></td>
-      <td><a href="<?= $h($siteUrl . $path) ?>"><code><?= $h($path) ?></code></a></td>
+      <td><a target="_blank" rel="noopener" href="<?= $h($siteUrl . $path) ?>"><code><?= $h($path) ?></code></a></td>
       <td class="what"><?= $h($what) ?></td>
     </tr>
 <?php endforeach; ?>
@@ -144,14 +159,14 @@ footer { color: var(--muted); font-size: .9rem; text-align: center; }
   (70000&ndash;99999 is kept for temporary and analyst objects), and newer objects are numbered
   100000 and up, so they appear in the OMM files only.</p>
   <p>You can also browse the satellite list and download elements for single satellites.</p>
-  <a class="button" href="<?= $h($siteUrl) ?>/database.php">Browse the satellite list</a>
+  <a target="_blank" rel="noopener" class="button" href="<?= $h($siteUrl) ?>/database.php">Browse the satellite list</a>
 </section>
 
 <section id="source">
   <h2>Where the data comes from</h2>
   <p>The elements are General Perturbations (GP) element sets produced by the U.S. Space Force's
   18th Space Defense Squadron (18 SDS), retrieved from
-  <a href="https://www.space-track.org">Space-Track.org</a>. 18 SDS updates element sets
+  <a target="_blank" rel="noopener" href="https://www.space-track.org">Space-Track.org</a>. 18 SDS updates element sets
   throughout the day. AMSAT doesn't change the orbital elements. It decides which satellites
   are listed and gives each one its common amateur name (for example AO-7 or ISS), since the
   catalog names often differ.</p>
@@ -159,20 +174,20 @@ footer { color: var(--muted); font-size: .9rem; text-align: center; }
   day. A satellite with nothing new keeps its previous elements, so check the epoch to see how
   current a set is.</p>
   <p>For more on the formats, see AMSAT's
-  <a href="https://www.amsat.org/keplerian-elements-formats/">Keplerian elements formats</a> page.</p>
+  <a target="_blank" rel="noopener" href="https://www.amsat.org/keplerian-elements-formats/">Keplerian elements formats</a> page.</p>
 </section>
 
 <section id="more">
   <h2>More</h2>
   <p>The code that builds these files is open source at
-  <a href="https://github.com/AMSAT-NA/gpdata">github.com/AMSAT-NA/gpdata</a>. Report problems or
-  suggest a satellite there, or through AMSAT.</p>
+  <a target="_blank" rel="noopener" href="https://github.com/AMSAT-NA/gpdata">github.com/AMSAT-NA/gpdata</a>. Report problems or
+  suggest a satellite there, or via other AMSAT channels.</p>
   <p>Machine-readable status, including when each job last ran:
-  <a href="<?= $h($siteUrl) ?>/health.php"><code>/health.php</code></a>.</p>
+  <a target="_blank" rel="noopener" href="<?= $h($siteUrl) ?>/health.php"><code>/health.php</code></a>.</p>
 </section>
 
 <footer>
-  <p><a href="https://www.amsat.org">AMSAT</a> &middot; The Radio Amateur Satellite Corporation</p>
+  <p><a target="_blank" rel="noopener" href="https://www.amsat.org">AMSAT</a> &middot; The Radio Amateur Satellite Corporation</p>
 </footer>
 </main>
 </body>
