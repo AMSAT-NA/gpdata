@@ -34,17 +34,19 @@ are already organization variables need nothing.
 | `HOST_ADDRESS`, `HOST_USER` | variable | `azure193.amsat.org`, `github-deploy` (same values as satellite-pass-predictions) |
 | `HOST_DEPLOY_KEY` | secret | Private key of `github-deploy` (same as satellite-pass-predictions) |
 | `AZURE_ACR_CLIENT_SECRET` | secret | ACR pull on the server (same as satellite-pass-predictions) |
-| `MYSQL_PASSWORD` | secret | New password for the `gpdata` database user |
-| `MYSQL_ROOT_PASSWORD` | secret | New MariaDB root password (used to load the dump) |
+| `MYSQL_PASSWORD` | secret | New password for the `gpdata` database user, which owns both databases |
 | `SPACETRACK_USERNAME`, `SPACETRACK_PASSWORD` | secret | Space-Track login for `gpupdate.py` |
 | `DISCORD_WEBHOOK_URL` | secret (org), Actions **and** Dependabot | Deploy and auto-merge posts; optional |
 | `GPDATA_SCHEDULER` | variable, optional | `off` stops the twice-daily jobs; default `on` |
 
-The deploy fails before touching the server if one of the four
-`MYSQL_*` / `SPACETRACK_*` secrets is empty. Compose reads `.env` values
+The deploy fails before touching the server if one of the three
+`MYSQL_PASSWORD` / `SPACETRACK_*` secrets is empty. There is no root
+password secret: as in satellite-status, MariaDB gives root a random
+password when it creates the database (`MARIADB_RANDOM_ROOT_PASSWORD`),
+and loading or dumping data uses the `gpdata` user. Compose reads `.env` values
 literally: passwords must not contain quotes, spaces or newlines.
 
-The database passwords only take effect on an **empty** `db-data` volume
+The database password only takes effect on an **empty** `db-data` volume
 (the first deploy). Changing `MYSQL_PASSWORD` later also needs an
 `ALTER USER` in the database.
 
@@ -70,7 +72,7 @@ dump before anything risky:
 ```
 cd /opt/services/gpdata
 docker compose exec -T db sh -c \
-  'mariadb-dump -uroot -p"$MARIADB_ROOT_PASSWORD" --single-transaction --databases gpdata sat_tle' \
+  'mariadb-dump -u"$MARIADB_USER" -p"$MARIADB_PASSWORD" --single-transaction --databases gpdata sat_tle' \
   | gzip > ~/gpdata-$(date +%F).sql.gz
 ```
 

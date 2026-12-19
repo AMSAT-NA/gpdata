@@ -25,13 +25,16 @@ azure193 can run side by side until the consumers move.
    ssh azure193.amsat.org
    cd /opt/services/gpdata
    gunzip -c ~/gpdata-dump-*.sql.gz | docker compose exec -T db \
-     sh -c 'mariadb -uroot -p"$MARIADB_ROOT_PASSWORD"'
+     sh -c 'mariadb -u"$MARIADB_USER" -p"$MARIADB_PASSWORD"'
    docker compose restart web
    rm ~/gpdata-dump-*.sql.gz
    ```
-   The dump's `DROP TABLE IF EXISTS` lines replace the empty tables
-   `db/init` created; its `CREATE DATABASE IF NOT EXISTS` keeps the
-   databases and their grants.
+   It loads as the `gpdata` user (root's password is random and unknown):
+   the dump has no users, definers or GTID lines, only the two databases,
+   which that user owns (checked 2026-12-19 with the 2026-12-16 dump). Its
+   `DROP TABLE IF EXISTS` lines replace the empty tables `db/init`
+   created; its `CREATE DATABASE IF NOT EXISTS` keeps the databases and
+   their grants.
 5. **Check** https://orbdata.amsat.org/tle/current/daily-bulletin.txt and
    `/gpdata/current/daily-bulletin.json` against newark192's (same
    satellites, epochs at least as new), and sign in as an existing admin.

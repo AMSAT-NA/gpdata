@@ -87,11 +87,10 @@ jobs:
       - name: Generate .env
         env:
           MYSQL_PASSWORD: ${{ secrets.MYSQL_PASSWORD }}
-          MYSQL_ROOT_PASSWORD: ${{ secrets.MYSQL_ROOT_PASSWORD }}
           SPACETRACK_USERNAME: ${{ secrets.SPACETRACK_USERNAME }}
           SPACETRACK_PASSWORD: ${{ secrets.SPACETRACK_PASSWORD }}
         run: |
-          for v in MYSQL_PASSWORD MYSQL_ROOT_PASSWORD SPACETRACK_USERNAME SPACETRACK_PASSWORD; do
+          for v in MYSQL_PASSWORD SPACETRACK_USERNAME SPACETRACK_PASSWORD; do
             [ -n "$(printenv "$v")" ] || { echo "::error title=secrets::$v is not set"; exit 1; }
           done
           umask 077
@@ -102,7 +101,9 @@ jobs:
             echo "MYSQL_PASSWORD=$MYSQL_PASSWORD"
             echo "MYSQL_DATABASE=gpdata"
             echo "MYSQL_HISTORY_DATABASE=sat_tle"
-            echo "MARIADB_ROOT_PASSWORD=$MYSQL_ROOT_PASSWORD"
+            # Root gets a random password nobody knows, as in satellite-status;
+            # the gpdata user owns both databases.
+            echo "MARIADB_RANDOM_ROOT_PASSWORD=yes"
             echo "MARIADB_DATABASE=gpdata"
             echo "MARIADB_USER=gpdata"
             echo "MARIADB_PASSWORD=$MYSQL_PASSWORD"
