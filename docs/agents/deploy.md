@@ -23,6 +23,14 @@ record (`orbdata` CNAME to azure193, proxied, in
 
 `ci.yml` runs on PRs only; on `main` it runs inside the deploy.
 
+## One-time Azure setup
+
+The ACR push logs in over OIDC as `amsat-github-acr-push`, which must
+have a federated credential for this repo with the subject
+`repo:AMSAT-NA@95930023/gpdata@1497783712:ref:refs/heads/main` (amsat-it-infra
+`docs/runbooks/add-oidc-repo.md`). Without it *Push to ACR* fails with
+`AADSTS700213`, as the first deploy did on 2026-12-19.
+
 ## Variables and secrets
 
 The `.env` follows the AMSAT convention modelled on satellite-status
