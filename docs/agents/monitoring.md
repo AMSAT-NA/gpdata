@@ -75,12 +75,16 @@ single slow answer doesn't page anyone.
 
 `gpdata - health` fields (Kuma 2). Kuma compares the expected value
 exactly, with no trimming: a copied leading or trailing space makes the
-monitor fail on a healthy site, so type `ok` by hand.
+monitor fail on a healthy site, so type `ok` by hand. The query has no
+`"ok"` literal of its own for the same reason (a stray space inside one
+gave `comparing ok: == ok` on a healthy site); it returns `status`
+itself when there are no reasons. Tested against Kuma 2.5.13's
+`server/jsonata-sandbox.js` and jsonata 2.2.0.
 
 Json Query (JSONata):
 
 ```
-status = "ok" ? "ok" : status & ": " & $join(reasons, ", ")
+$count(reasons) = 0 ? status : status & ": " & $join(reasons, ", ")
 ```
 
 Condition: `==`
