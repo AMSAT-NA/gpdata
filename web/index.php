@@ -36,6 +36,7 @@ if ($published !== null) {
 
 $files = [
     ['TLE bulletin', '/tle/current/daily-bulletin.txt', 'Two-line elements with the AMSAT bulletin header. Works with nearly every tracking program.'],
+    ['TLE, no header', '/tle/current/nasabare.txt', 'The same element sets with no bulletin text ("NASA bare"). Also at /tle/current/dailytle.txt.'],
     ['OMM, JSON', '/gpdata/current/daily-bulletin.json', 'CCSDS Orbit Mean-Elements Message as JSON, one record per satellite with its AMSAT name.'],
     ['OMM, XML', '/gpdata/current/daily-bulletin.xml', 'The same elements as CCSDS OMM XML.'],
     ['OMM, KVN', '/gpdata/current/daily-bulletin.kvn', 'The same elements as CCSDS OMM keyword = value text.'],

@@ -18,7 +18,8 @@ if curl -s "$B/" | grep -q "daily-bulletin.json"; then echo "ok   home page list
 if curl -s "$B/" | grep -q "GP Data Current"; then echo "ok   home page says the data is current"; else echo "FAIL home page doesn't say current"; fail=1; fi
 check 302 "$(code "$B/gpdata/current/")" "bulletin directory redirects to the file list"
 if curl -s -L "$B/database.php" | grep -q "AO-07"; then echo "ok   satellite list lists satellites"; else echo "FAIL satellite list lists no satellites"; fail=1; fi
-for p in /tle/current/daily-bulletin.txt /gpdata/current/daily-bulletin.json \
+for p in /tle/current/daily-bulletin.txt /tle/current/nasabare.txt \
+         /tle/current/dailytle.txt /gpdata/current/daily-bulletin.json \
          /gpdata/current/daily-bulletin.xml /gpdata/current/daily-bulletin.kvn \
          /gpdata/current/daily-bulletinPC32.xml \
          /json-download.php /xml-download.php /kvn-download.php /plaintext-download.php; do
@@ -28,6 +29,8 @@ if curl -s "$B/gpdata/current/daily-bulletin.json" | python3 -c 'import json,sys
     echo "ok   JSON bulletin parses"; else echo "FAIL JSON bulletin"; fail=1; fi
 if curl -s "$B/tle/current/daily-bulletin.txt" | grep -q "^1  7530U"; then
     echo "ok   TLE bulletin has AO-07"; else echo "FAIL TLE bulletin"; fail=1; fi
+if curl -s "$B/tle/current/nasabare.txt" | head -2 | grep -q "^1  7530U"; then
+    echo "ok   bare TLE file starts with AO-07"; else echo "FAIL bare TLE file"; fail=1; fi
 
 # Health: 200 with a status. CI runs without the schedule or Space-Track,
 # so the update is never recorded and the status is "stale", not "ok".
