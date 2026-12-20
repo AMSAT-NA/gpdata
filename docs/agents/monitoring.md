@@ -67,12 +67,11 @@ single slow answer doesn't page anyone.
 
 | Name | Type | URL | Check | Interval |
 |---|---|---|---|---|
-| gpdata - site | HTTP(s) - Keyword | `https://orbdata.amsat.org/gpdata/current/daily-bulletin.json` | Keyword `AMSAT_NAME`. Certificate Expiry Notification on | 1 minute |
+| gpdata - site | HTTP(s) | `https://orbdata.amsat.org` | 200 (the landing page). Certificate Expiry Notification on | 1 minute |
 | gpdata - health | HTTP(s) - Json Query | `https://orbdata.amsat.org/health.php` | Expression below, condition `==`, expected value `ok` | 5 minutes |
 
-`gpdata - site` covers DNS, the certificate, Traefik and Apache, and
-that the file satellite-status and satellite-pass-predictions read is
-being served with real content.
+`gpdata - site` covers DNS, the certificate, Traefik, Apache and PHP.
+`gpdata - health` covers the bulletin files being there and fresh.
 
 `gpdata - health` uses this JSONata expression (Kuma 2):
 
