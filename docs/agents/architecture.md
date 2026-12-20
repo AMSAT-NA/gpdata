@@ -82,6 +82,14 @@ volume. `db/seed/` (satellites as of 2026-12-16, a dev admin) is mounted by
 the local compose file only. Dumps hold user emails and password hashes:
 never commit one (`.gitignore` blocks `*.sql` at the root and `*.sql.gz`).
 
+A satellite added by hand (add/edit pages) has only `tle` and `OBJNUM`
+until `gpupdate.py` gets its Space-Track GP record; if Space-Track never
+returns one (decayed, or a temporary 7xxxx analyst number), its element
+columns stay NULL. The OMM outputs (`Bulletin.py` JSON/XML/KVN and
+`bulletinPC32.py`) skip such rows and log their names, rather than write
+empty elements; the TLE bulletin's query already excludes them. Mark
+those satellites inactive in the list instead ([#14](https://github.com/AMSAT-NA/gpdata/issues/14)).
+
 ## Testing
 
 `.github/workflows/ci.yml`: PHP/Python syntax, shellcheck, then the whole

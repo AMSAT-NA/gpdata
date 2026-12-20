@@ -5,6 +5,7 @@ import os
 import configparser
 import argparse
 import json
+import sys
 
 # Database settings come from the environment (MYSQL_HOST, MYSQL_USER,
 # MYSQL_PASSWORD, MYSQL_DATABASE), as in the web container. A
@@ -36,6 +37,25 @@ else:
 
 cursor.execute(query)
 rows = cursor.fetchall()
+
+# The OMM formats need the Space-Track elements. A satellite added by hand
+# that Space-Track has never returned data for has none of them, so skip it
+# instead of writing "null"/"None" in every field. Same rule as
+# bulletinPC32.py. (The TLE format already needs NORAD_CAT_ID in its query.)
+if args.format != "tle":
+    required_fields = [
+        "OBJECT_NAME", "OBJECT_ID", "EPOCH", "MEAN_MOTION", "ECCENTRICITY",
+        "INCLINATION", "RA_OF_ASC_NODE", "ARG_OF_PERICENTER", "MEAN_ANOMALY",
+        "NORAD_CAT_ID", "BSTAR", "MEAN_MOTION_DOT", "MEAN_MOTION_DDOT",
+    ]
+    usable = []
+    for row in rows:
+        if any(row[field] is None or row[field] == "" for field in required_fields):
+            print(f"Bulletin.py: skipped {row['AMSAT_NAME']} ({args.format}): no Space-Track elements",
+                  file=sys.stderr)
+        else:
+            usable.append(row)
+    rows = usable
 
 if not rows:
     print("No satellites with TLEs found in database. Exiting.")
