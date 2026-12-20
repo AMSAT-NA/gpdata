@@ -7,10 +7,15 @@ and published twice a day:
 |---|---|
 | TLE bulletin | `/tle/current/daily-bulletin.txt` |
 | TLE, no header ("NASA bare") | `/tle/current/nasabare.txt` (same file: `/tle/current/dailytle.txt`) |
-| CCSDS OMM, JSON | `/gpdata/current/daily-bulletin.json` |
-| CCSDS OMM, XML | `/gpdata/current/daily-bulletin.xml` |
-| CCSDS OMM, KVN | `/gpdata/current/daily-bulletin.kvn` |
-| CCSDS OMM, XML for SatPC32 | `/gpdata/current/daily-bulletinPC32.xml` |
+| GP elements, JSON (Space-Track/CelesTrak style, OMM keyword names) | `/gpdata/current/daily-bulletin.json` |
+| GP elements, XML (OMM element names, not a complete OMM) | `/gpdata/current/daily-bulletin.xml` |
+| GP elements, KVN (OMM keywords, not a complete OMM) | `/gpdata/current/daily-bulletin.kvn` |
+| CCSDS OMM XML with full metadata, in SatPC32's one-line layout | `/gpdata/current/daily-bulletinPC32.xml` |
+
+The XML and KVN leave out OMM's required `CENTER_NAME`, `REF_FRAME`,
+`TIME_SYSTEM` and `MEAN_ELEMENT_THEORY` (and the KVN leaves
+`CREATION_DATE`/`ORIGINATOR` blank), so strict OMM readers may refuse
+them; the SatPC32 file has them. All four add a non-standard `AMSAT_NAME`.
 
 plus a browsable satellite list with per-satellite downloads, and admin
 pages for adding and editing satellites. Maintained by Joe Fitzgerald

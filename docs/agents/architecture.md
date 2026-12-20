@@ -1,7 +1,8 @@
 # Architecture and decisions
 
-gpdata publishes AMSAT's orbital elements for amateur satellites, in TLE,
-CCSDS OMM (JSON, XML, KVN) and SatPC32 formats, and gives admins web pages
+gpdata publishes AMSAT's orbital elements for amateur satellites, as TLE,
+as GP elements in JSON, XML and KVN (OMM names, but only the SatPC32 XML
+carries OMM's full metadata; see the README), and gives admins web pages
 to manage the satellite list. Joe Fitzgerald (AMSAT Orbital Analysis)
 owns it. Until December 2026 it ran directly on newark192 (called orbdata
 on the old GitLab); this repository is its first home in git.
