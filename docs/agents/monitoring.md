@@ -68,15 +68,27 @@ single slow answer doesn't page anyone.
 | Name | Type | URL | Check | Interval |
 |---|---|---|---|---|
 | gpdata - site | HTTP(s) | `https://orbdata.amsat.org` | 200 (the landing page). Certificate Expiry Notification on | 1 minute |
-| gpdata - health | HTTP(s) - Json Query | `https://orbdata.amsat.org/health.php` | Expression below, condition `==`, expected value `ok` | 5 minutes |
+| gpdata - health | HTTP(s) - Json Query | `https://orbdata.amsat.org/health.php` | Fields below | 5 minutes |
 
 `gpdata - site` covers DNS, the certificate, Traefik, Apache and PHP.
 `gpdata - health` covers the bulletin files being there and fresh.
 
-`gpdata - health` uses this JSONata expression (Kuma 2):
+`gpdata - health` fields (Kuma 2). Kuma compares the expected value
+exactly, with no trimming: a copied leading or trailing space makes the
+monitor fail on a healthy site, so type `ok` by hand.
+
+Json Query (JSONata):
 
 ```
 status = "ok" ? "ok" : status & ": " & $join(reasons, ", ")
+```
+
+Condition: `==`
+
+Expected Value (two letters, no spaces or quotes):
+
+```
+ok
 ```
 
 It passes only on `ok`. Otherwise Kuma's alert shows the result, so it
