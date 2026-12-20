@@ -68,15 +68,31 @@ single slow answer doesn't page anyone.
 | Name | Type | URL | Check | Interval |
 |---|---|---|---|---|
 | gpdata - site | HTTP(s) | `https://orbdata.amsat.org` | 200 (the landing page). Certificate Expiry Notification on | 1 minute |
-| gpdata - health | HTTP(s) - Json Query | `https://orbdata.amsat.org/health.php` | Expression below, condition `==`, expected value `ok` | 5 minutes |
+| gpdata - health | HTTP(s) - Json Query | `https://orbdata.amsat.org/health.php` | Fields below | 5 minutes |
 
 `gpdata - site` covers DNS, the certificate, Traefik, Apache and PHP.
 `gpdata - health` covers the bulletin files being there and fresh.
 
-`gpdata - health` uses this JSONata expression (Kuma 2):
+`gpdata - health` fields (Kuma 2). Kuma compares the expected value
+exactly, with no trimming: a copied leading or trailing space makes the
+monitor fail on a healthy site, so type `ok` by hand. The query has no
+`"ok"` literal of its own for the same reason (a stray space inside one
+gave `comparing ok: == ok` on a healthy site); it returns `status`
+itself when there are no reasons. Tested against Kuma 2.5.13's
+`server/jsonata-sandbox.js` and jsonata 2.2.0.
+
+Json Query (JSONata):
 
 ```
-status = "ok" ? "ok" : status & ": " & $join(reasons, ", ")
+$count(reasons) = 0 ? status : status & ": " & $join(reasons, ", ")
+```
+
+Condition: `==`
+
+Expected Value (two letters, no spaces or quotes):
+
+```
+ok
 ```
 
 It passes only on `ok`. Otherwise Kuma's alert shows the result, so it
