@@ -33,14 +33,19 @@ if ($published !== null) {
     $list = json_decode((string) @file_get_contents($jsonFile), true);
     $satellites = is_array($list) ? count($list) : null;
 }
+// The TLE files leave out catalog numbers above 69999 (see the Files
+// section), so they can list fewer satellites than the OMM files.
+$bareLines = @file(__DIR__ . '/tle/current/nasabare.txt', FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+$tleSatellites = is_array($bareLines) ? intdiv(count($bareLines), 3) : null;
 
 $files = [
-    ['TLE bulletin', '/tle/current/daily-bulletin.txt', 'Two-line elements with the AMSAT bulletin header. Works with nearly every tracking program.'],
-    ['TLE, no header', '/tle/current/nasabare.txt', 'The same element sets with no bulletin text ("NASA bare"). Also at /tle/current/dailytle.txt.'],
-    ['OMM, JSON', '/gpdata/current/daily-bulletin.json', 'CCSDS Orbit Mean-Elements Message as JSON, one record per satellite with its AMSAT name.'],
-    ['OMM, XML', '/gpdata/current/daily-bulletin.xml', 'The same elements as CCSDS OMM XML.'],
-    ['OMM, KVN', '/gpdata/current/daily-bulletin.kvn', 'The same elements as CCSDS OMM keyword = value text.'],
-    ['OMM, XML for SatPC32', '/gpdata/current/daily-bulletinPC32.xml', 'An XML layout SatPC32 reads. Use this one in SatPC32.'],
+    ['TLE bulletin', '/tle/current/daily-bulletin.txt', 'Two-line elements (name, line 1, line 2) after the AMSAT bulletin header text. Works with nearly every tracking program.'],
+    ['TLE, no header', '/tle/current/nasabare.txt', 'The same element sets as the TLE bulletin with no header text ("NASA bare"), for programs that want only the elements.'],
+    ['TLE, no header', '/tle/current/dailytle.txt', 'The same file as nasabare.txt, under the other name www.amsat.org has used for it.'],
+    ['OMM, JSON', '/gpdata/current/daily-bulletin.json', 'A JSON list, one record per satellite: its AMSAT name, the CCSDS OMM mean elements and TLE parameters, plus period, apogee, perigee and country.'],
+    ['OMM, XML', '/gpdata/current/daily-bulletin.xml', 'The same elements as XML, one segment per satellite, using the CCSDS OMM element names.'],
+    ['OMM, KVN', '/gpdata/current/daily-bulletin.kvn', 'The same elements as CCSDS OMM keyword = value text, one block per satellite.'],
+    ['OMM, XML for SatPC32', '/gpdata/current/daily-bulletinPC32.xml', 'A complete CCSDS OMM per satellite, one per line, the layout SatPC32 reads. Use this one in SatPC32.'],
 ];
 // "Current" while the bulletins are younger than one 12-hour publish
 // interval plus 15 minutes, so a normal run never turns it red.
@@ -89,6 +94,7 @@ code { background: var(--code); padding: .1rem .35rem; border-radius: 4px; font-
 .status > div { border: 1px solid var(--line); border-radius: 8px; padding: .75rem 1rem; }
 .status .label { color: var(--muted); font-size: .85rem; }
 .status .value { font-size: 1.1rem; font-weight: 600; }
+.status .value .note { font-size: .85rem; font-weight: 400; color: var(--muted); }
 table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; padding: .6rem .5rem; border-top: 1px solid var(--line); vertical-align: top; }
 th { color: var(--muted); font-weight: 600; font-size: .9rem; border-top: none; }
@@ -133,7 +139,7 @@ footer { color: var(--muted); font-size: .9rem; text-align: center; }
   <div class="status">
     <div><div class="label">Bulletins published</div><div class="value"><?= $h(gpdata_when($published)) ?></div></div>
     <div><div class="label">Last retrieval from Space-Track</div><div class="value"><?= $h(gpdata_when($updateTime)) ?></div></div>
-    <div><div class="label">Satellites in the bulletins</div><div class="value"><?= $satellites === null ? '&ndash;' : (int) $satellites ?></div></div>
+    <div><div class="label">Satellites in the bulletins</div><div class="value"><?= $satellites === null ? '&ndash;' : (int) $satellites ?><?php if ($satellites !== null && $tleSatellites !== null && $tleSatellites !== $satellites): ?> <span class="note">(<?= (int) $tleSatellites ?> in the TLE files)</span><?php endif; ?></div></div>
   </div>
 </section>
 
@@ -159,8 +165,8 @@ footer { color: var(--muted); font-size: .9rem; text-align: center; }
 <?php endforeach; ?>
   </table>
   <p>The addresses stay the same; only the contents change. The OMM files list every active
-  satellite. The TLE format has room for five-digit catalog numbers only, so the TLE bulletin
-  lists satellites numbered up to 69999. The five-digit catalog ran out there in July 2026
+  satellite. The TLE format has room for five-digit catalog numbers only, so the three TLE files
+  list satellites numbered up to 69999. The five-digit catalog ran out there in July 2026
   (70000&ndash;99999 is kept for temporary and analyst objects), and newer objects are numbered
   100000 and up, so they appear in the OMM files only.</p>
   <p>You can also browse the satellite list and download elements for single satellites.</p>
