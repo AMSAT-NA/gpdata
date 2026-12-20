@@ -12,8 +12,8 @@ From `docker/crontab` (supercronic in the `web` container, UTC):
 | UTC | Job | Writes |
 |---|---|---|
 | 11:46, 23:46 | `docker/bin/run-gpupdate.sh` (runs `jobs/gpupdate.py`) | `satellites` rows, `sat_tle.sat_<objnum>` history, `/var/lib/gpdata/gpupdate.json` |
-| straight after, whether or not the update succeeded | `docker/bin/generate-bulletins.sh` | The five bulletin files |
-| container start | `docker/bin/generate-bulletins.sh` | The five bulletin files |
+| straight after, whether or not the update succeeded | `docker/bin/generate-bulletins.sh` | The seven bulletin files |
+| container start | `docker/bin/generate-bulletins.sh` | The seven bulletin files |
 
 Both normally finish within a minute or two, so the files are new by
 00:00 and 12:00 UTC, the times AMSAT can announce. Until 2026-12-19 the
@@ -34,7 +34,7 @@ That's why a missed run should alert.
 | `status` | `ok`; `stale` (still HTTP 200) when the update or a bulletin is older than `stale_after_minutes`; `down` (HTTP 503) when the database is unreachable |
 | `reasons` | Why it isn't `ok`: `database_unavailable`, `update_stale`, `update_never_recorded`, `bulletins_stale`, `bulletin_missing` |
 | `update.last_success`, `update.age_minutes`, `update.fresh` | From `gpupdate.json`, written by `run-gpupdate.sh` only when `gpupdate.py` exited 0. `element_sets` is how many sets that run got |
-| `bulletins.oldest_written`, `bulletins.age_minutes`, `bulletins.fresh` | The oldest modification time of the five public files. `generate-bulletins.sh` replaces a file only when its run succeeded, so one failing format shows up here |
+| `bulletins.oldest_written`, `bulletins.age_minutes`, `bulletins.fresh` | The oldest modification time of the seven public files. `generate-bulletins.sh` replaces a file only when its run succeeded, so one failing format shows up here |
 | `stale_after_minutes` | `HEALTH_STALE_AFTER_MINUTES`, default 780 (13 hours: the 12-hour interval plus an hour) |
 
 With the default, a missed run turns stale about an hour after it should

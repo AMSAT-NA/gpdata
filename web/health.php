@@ -64,6 +64,8 @@ if ($updateAge === null) {
 $web = __DIR__;
 $files = [
     '/tle/current/daily-bulletin.txt',
+    '/tle/current/nasabare.txt',
+    '/tle/current/dailytle.txt',
     '/gpdata/current/daily-bulletin.json',
     '/gpdata/current/daily-bulletin.xml',
     '/gpdata/current/daily-bulletin.kvn',

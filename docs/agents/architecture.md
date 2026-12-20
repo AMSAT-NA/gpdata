@@ -32,6 +32,15 @@ and `/gpdata/current/daily-bulletinPC32.xml` (SatPC32 reads it line by
 line, so its layout matters) are fetched by other tools; satellite-status's
 daily gpdata sync reads the JSON. Don't move or rename them.
 
+`/tle/current/nasabare.txt` and `/tle/current/dailytle.txt` (identical)
+are the bulletin's element sets with no header, the "NASA bare" files
+www.amsat.org has served for years; the AMSAT Discord bot's `/tle get`
+reads `nasabare.txt`. `generate-bulletins.sh` derives them from the TLE
+bulletin with `docker/bin/tle-bare.awk`, in the old files' layout (checked
+byte for byte against www.amsat.org's): no header or `/EX`, names with
+trailing blanks trimmed, a `+` in line 1 written as a space. They are
+rewritten only when the TLE bulletin was written in the same run.
+
 `/` (`web/index.php`) is the public landing page: data source, schedule,
 these files and a link to the satellite list (`database.php`, which used
 to be `/`). It reads no database, so it answers when the database is
