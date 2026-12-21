@@ -6,7 +6,7 @@ and published twice a day:
 | Format | URL path |
 |---|---|
 | TLE bulletin | `/tle/current/daily-bulletin.txt` |
-| TLE, no header ("NASA bare") | `/tle/current/nasabare.txt` (same file: `/tle/current/dailytle.txt`) |
+| TLE, no header ("NASA bare") | `/tle/current/nasabare.txt` (same file: `/tle/current/dailytle.txt`). Deprecated, will be removed in the future. |
 | CCSDS OMM, JSON | `/gpdata/current/daily-bulletin.json` |
 | CCSDS OMM, XML | `/gpdata/current/daily-bulletin.xml` |
 | CCSDS OMM, KVN | `/gpdata/current/daily-bulletin.kvn` |
