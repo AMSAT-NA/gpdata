@@ -40,8 +40,8 @@ $tleSatellites = is_array($bareLines) ? intdiv(count($bareLines), 3) : null;
 
 $files = [
     ['TLE bulletin', '/tle/current/daily-bulletin.txt', 'Two-line elements (name, line 1, line 2) after the AMSAT bulletin header text. Works with nearly every tracking program.'],
-    ['TLE, no header', '/tle/current/nasabare.txt', 'The same element sets as the TLE bulletin with no header text ("NASA bare"), for programs that want only the elements.'],
-    ['TLE, no header', '/tle/current/dailytle.txt', 'The same file as nasabare.txt, under the other name www.amsat.org has used for it.'],
+    ['TLE, no header', '/tle/current/nasabare.txt', 'The same element sets as the TLE bulletin with no header text ("NASA bare"), for programs that want only the elements.', true],
+    ['TLE, no header', '/tle/current/dailytle.txt', 'The same file as nasabare.txt, under the other name www.amsat.org has used for it.', true],
     ['GP elements, JSON', '/gpdata/current/daily-bulletin.json', 'A JSON list in the style of Space-Track\'s and CelesTrak\'s GP (OMM) JSON: one record per satellite with OMM keyword names, plus its AMSAT name, period, apogee, perigee and country. There is no CCSDS standard for OMM in JSON.'],
     ['GP elements, XML', '/gpdata/current/daily-bulletin.xml', 'The same elements as XML with CCSDS OMM element names, one segment per satellite. Not a complete OMM: it leaves out the required CENTER_NAME, REF_FRAME, TIME_SYSTEM and MEAN_ELEMENT_THEORY, so a strict OMM reader may refuse it.'],
     ['GP elements, KVN', '/gpdata/current/daily-bulletin.kvn', 'The same elements as keyword = value text with OMM keywords, one block per satellite. Not a complete OMM either: the same metadata is missing and CREATION_DATE and ORIGINATOR are blank.'],
@@ -99,6 +99,7 @@ table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; padding: .6rem .5rem; border-top: 1px solid var(--line); vertical-align: top; }
 th { color: var(--muted); font-weight: 600; font-size: .9rem; border-top: none; }
 td.what { color: var(--muted); font-size: .95rem; }
+td.what .deprecated { color: var(--text); }
 td code { white-space: nowrap; }
 .button {
   display: inline-block; margin-top: .5rem; padding: .55rem 1rem; border-radius: 6px;
@@ -156,11 +157,11 @@ footer { color: var(--muted); font-size: .9rem; text-align: center; }
   <h2>Files</h2>
   <table>
     <tr><th>Format</th><th>Address</th><th class="what">What it is</th></tr>
-<?php foreach ($files as [$name, $path, $what]): ?>
+<?php foreach ($files as $file): [$name, $path, $what] = $file; $deprecated = $file[3] ?? false; ?>
     <tr>
       <td><?= $h($name) ?></td>
       <td><a target="_blank" rel="noopener" href="<?= $h($siteUrl . $path) ?>"><code><?= $h($path) ?></code></a></td>
-      <td class="what"><?= $h($what) ?></td>
+      <td class="what"><?php if ($deprecated): ?><strong class="deprecated">Deprecated, will be removed in the future.</strong> <?php endif; ?><?= $h($what) ?></td>
     </tr>
 <?php endforeach; ?>
   </table>
