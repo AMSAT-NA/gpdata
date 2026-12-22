@@ -1,8 +1,8 @@
 # Acknowledgments
 
-- **Joe Fitzgerald, KM1P** (AMSAT Orbital Analysis) owns and maintains
-  AMSAT's orbital elements service.
-- **David Spoelstra, N9KT**, agreed the current file names with Joe.
+- **Joe Fitzgerald, KM1P** (AMSAT Orbital Elements Manager) owns and
+  maintains AMSAT's orbital elements service.
+- **David Spoelstra, N9KT**
 - The orbital elements are produced by the **18th Space Defense Squadron**
   (U.S. Space Force) and retrieved from
   [Space-Track.org](https://www.space-track.org).
