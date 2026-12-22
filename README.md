@@ -106,7 +106,5 @@ commit credentials or database dumps: this repository is public.
 
 ## Contributing
 
-Changes go through pull requests to `main`; CI builds the image and runs
-the smoke test. Every pull request adds a line to `CHANGELOG`
-([how](docs/agents/changelog-convention.md)). A merge to `main` deploys to https://orbdata.amsat.org. AMSAT-wide conventions are in
-[AMSAT-NA/amsat-it-infra](https://github.com/AMSAT-NA/amsat-it-infra/tree/main/docs/agents).
+Contributions are welcome from the community via issues and pull requests.
+Please ensure any pull requests reference the appropriate issue(s).
