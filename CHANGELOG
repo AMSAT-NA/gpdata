@@ -40,6 +40,7 @@ CHANGE LOG:
       deprecated but still work. (Issue #23, PR #24)
     - Announcement banner on the landing page, edited on the server as on
       status.amsat.org and predict.amsat.org. (Issue #25, PR #26)
-    - Landing page: clearer wording, KVN listed before XML, a better
-      layout on phones, and the footer the other AMSAT tools use. Added
-      this CHANGELOG and ACKNOWLEDGMENTS.md. (Issue #25, PR #26)
+    - Landing page: clearer wording, more accurate descriptions of the
+      files, KVN listed before XML, a better layout on phones, and the
+      footer the other AMSAT tools use. Added this CHANGELOG and
+      ACKNOWLEDGMENTS.md. (Issue #18, Issue #25, PR #26)

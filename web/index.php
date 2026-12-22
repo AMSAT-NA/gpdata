@@ -40,12 +40,12 @@ $bareLines = @file(__DIR__ . '/gpdata/AMSAT-GeneralPerturbations.tle', FILE_IGNO
 $tleSatellites = is_array($bareLines) ? intdiv(count($bareLines), 3) : null;
 
 $files = [
-    ['TLE', '/gpdata/AMSAT-GeneralPerturbations.tle', 'Two-line elements (name, line 1, line 2) with no header text. Works with nearly every tracking program.'],
-    ['JSON', '/gpdata/AMSAT-GeneralPerturbations.json', 'A JSON list, one record per satellite: its AMSAT name, the CCSDS OMM mean elements and TLE parameters, plus period, apogee, perigee and country.'],
-    ['KVN', '/gpdata/AMSAT-GeneralPerturbations.kvn', 'The same elements as CCSDS OMM keyword = value text, one block per satellite.'],
-    ['XML', '/gpdata/AMSAT-GeneralPerturbations.xml', 'The same elements as XML, one segment per satellite, using the CCSDS OMM element names.'],
+    ['TLE', '/gpdata/AMSAT-GeneralPerturbations.tle', 'Two-line elements with a name line above each set and no header text. Works with nearly every tracking program. Catalog numbers up to 69999 only.'],
+    ['JSON', '/gpdata/AMSAT-GeneralPerturbations.json', 'A list with one record per satellite, using the field names of Space-Track\'s GP data, plus the AMSAT name. Includes period, apogee, perigee and country.'],
+    ['KVN', '/gpdata/AMSAT-GeneralPerturbations.kvn', 'Keyword = value text, one block per satellite. Uses CCSDS OMM keywords, but leaves out some fields a complete OMM requires.'],
+    ['XML', '/gpdata/AMSAT-GeneralPerturbations.xml', 'One segment per satellite. Uses CCSDS OMM element names, but leaves out some fields a complete OMM requires.'],
     // SatPC32 takes ?GROUP on the end of the address as "this is XML".
-    ['XML for SatPC32', '/gpdata/AMSAT-SatPC32.xml?GROUP', 'A complete CCSDS OMM per satellite, one per line, the layout SatPC32 reads. In SatPC32, enter the address with ?GROUP on the end, so it reads the file as XML.'],
+    ['XML for SatPC32', '/gpdata/AMSAT-SatPC32.xml?GROUP', 'One CCSDS OMM per satellite with the full metadata, in the line layout SatPC32 reads. In SatPC32, enter the address with ?GROUP on the end, so it reads the file as XML.'],
 ];
 // Deprecated addresses, still published => the file that replaces each.
 $oldFiles = [
