@@ -26,6 +26,10 @@ RUN sed -i 's|^<VirtualHost \*:80>$|&\n\tServerName ${SITE_URL}\n\tUseCanonicalN
         > /etc/apache2/conf-available/remoteip.conf \
     && a2enmod remoteip && a2enconf remoteip
 
+# Serve .tle and .kvn as text: Apache has no type for either.
+RUN echo 'AddType text/plain .tle .kvn' > /etc/apache2/conf-available/gpdata-types.conf \
+    && a2enconf gpdata-types
+
 # Scheduler: supercronic runs the crontab as a child of the entrypoint,
 # passes the container's environment to jobs and logs each run to stdout.
 # Same version and checksum as satellite-status.

@@ -63,6 +63,11 @@ if ($updateAge === null) {
 // Bulletins: the public files other tools fetch
 $web = __DIR__;
 $files = [
+    '/gpdata/AMSAT-GeneralPerturbations.tle',
+    '/gpdata/AMSAT-GeneralPerturbations.json',
+    '/gpdata/AMSAT-GeneralPerturbations.xml',
+    '/gpdata/AMSAT-GeneralPerturbations.kvn',
+    '/gpdata/AMSAT-SatPC32.xml',
     '/tle/current/daily-bulletin.txt',
     '/tle/current/nasabare.txt',
     '/tle/current/dailytle.txt',

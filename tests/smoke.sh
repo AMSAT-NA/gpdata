@@ -14,17 +14,31 @@ code() { curl -s -o /dev/null -w '%{http_code}' "$@"; }
 
 # Public pages and bulletins
 check 200 "$(code "$B/")" "home page"
-if curl -s "$B/" | grep -q "daily-bulletin.json"; then echo "ok   home page lists the files"; else echo "FAIL home page lists no files"; fail=1; fi
+if curl -s "$B/" | grep -q "AMSAT-GeneralPerturbations.json"; then echo "ok   home page lists the files"; else echo "FAIL home page lists no files"; fail=1; fi
 if curl -s "$B/" | grep -q "GP Data Current"; then echo "ok   home page says the data is current"; else echo "FAIL home page doesn't say current"; fail=1; fi
 check 302 "$(code "$B/gpdata/current/")" "bulletin directory redirects to the file list"
 if curl -s -L "$B/database.php" | grep -q "AO-07"; then echo "ok   satellite list lists satellites"; else echo "FAIL satellite list lists no satellites"; fail=1; fi
-for p in /tle/current/daily-bulletin.txt /tle/current/nasabare.txt \
+for p in /gpdata/AMSAT-GeneralPerturbations.tle /gpdata/AMSAT-GeneralPerturbations.json \
+         /gpdata/AMSAT-GeneralPerturbations.xml /gpdata/AMSAT-GeneralPerturbations.kvn \
+         '/gpdata/AMSAT-SatPC32.xml?GROUP' \
+         /tle/current/daily-bulletin.txt /tle/current/nasabare.txt \
          /tle/current/dailytle.txt /gpdata/current/daily-bulletin.json \
          /gpdata/current/daily-bulletin.xml /gpdata/current/daily-bulletin.kvn \
          /gpdata/current/daily-bulletinPC32.xml \
          /json-download.php /xml-download.php /kvn-download.php /plaintext-download.php; do
     check 200 "$(code "$B$p")" "GET $p"
 done
+# The new names carry the same content as the deprecated ones.
+same() { # new old
+    if [ "$(curl -sf "$B$1" | sha256sum)" = "$(curl -sf "$B$2" | sha256sum)" ]; then
+        echo "ok   $1 matches $2"; else echo "FAIL $1 differs from $2"; fail=1; fi
+}
+same /gpdata/AMSAT-GeneralPerturbations.tle  /tle/current/dailytle.txt
+same /gpdata/AMSAT-GeneralPerturbations.json /gpdata/current/daily-bulletin.json
+same /gpdata/AMSAT-GeneralPerturbations.xml  /gpdata/current/daily-bulletin.xml
+same /gpdata/AMSAT-GeneralPerturbations.kvn  /gpdata/current/daily-bulletin.kvn
+same /gpdata/AMSAT-SatPC32.xml               /gpdata/current/daily-bulletinPC32.xml
+check "text/plain" "$(curl -s -o /dev/null -w '%{content_type}' "$B/gpdata/AMSAT-GeneralPerturbations.tle" | cut -d';' -f1)" "TLE file is served as text"
 if curl -s "$B/gpdata/current/daily-bulletin.json" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert len(d) > 50, len(d)'; then
     echo "ok   JSON bulletin parses"; else echo "FAIL JSON bulletin"; fail=1; fi
 if curl -s "$B/tle/current/daily-bulletin.txt" | grep -q "^1  7530U"; then

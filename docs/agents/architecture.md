@@ -27,13 +27,26 @@ bulletins are, for Uptime Kuma: [monitoring.md](monitoring.md).
 
 ## Public URLs are an interface
 
-`/tle/current/daily-bulletin.txt` and `/gpdata/current/daily-bulletin.{json,xml,kvn}`
+The advertised files are `/gpdata/AMSAT-GeneralPerturbations.{tle,json,xml,kvn}`
+and `/gpdata/AMSAT-SatPC32.xml` (names agreed by Joe Fitzgerald and David
+Spoelstra, 2026-12-22: descriptive, with AMSAT in front so the origin is
+clear once downloaded, no `/current/`). Advertise the SatPC32 one with
+`?GROUP` on the end: the server ignores it, SatPC32 takes it as "this is
+XML".
+
+The older names are deprecated but still published with the same content,
+because other tools read them. No removal date is set; don't drop one
+without Joe's and Matt's say. `generate-bulletins.sh` writes both names in
+the same run and `tests/smoke.sh` checks they match.
+
+`/tle/current/daily-bulletin.txt` (the TLE with a bulletin header; no new
+name, not deprecated) and `/gpdata/current/daily-bulletin.{json,xml,kvn}`
 and `/gpdata/current/daily-bulletinPC32.xml` (SatPC32 reads it line by
 line, so its layout matters) are fetched by other tools; satellite-status's
 daily gpdata sync reads the JSON. Don't move or rename them.
 
-`/tle/current/nasabare.txt` and `/tle/current/dailytle.txt` (identical)
-are the bulletin's element sets with no header, the "NASA bare" files
+`/tle/current/nasabare.txt` and `/tle/current/dailytle.txt` (identical,
+and the same as `AMSAT-GeneralPerturbations.tle`) are the bulletin's element sets with no header, the "NASA bare" files
 www.amsat.org has served for years; the AMSAT Discord bot's `/tle get`
 reads `nasabare.txt`. `generate-bulletins.sh` derives them from the TLE
 bulletin with `docker/bin/tle-bare.awk`, in the old files' layout (checked

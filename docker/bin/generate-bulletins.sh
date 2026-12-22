@@ -5,9 +5,10 @@
 # succeeded, so a failed run leaves yesterday's file instead of an empty
 # or half-written one.
 #
-# Output paths are public URLs other tools fetch (satellite-status reads
-# /gpdata/current/daily-bulletin.json, the AMSAT Discord bot reads
-# /tle/current/nasabare.txt): keep them.
+# Output paths are public URLs other tools fetch. /gpdata/AMSAT-* are the
+# advertised names; the /current/ ones are deprecated but still read by
+# other tools (satellite-status reads /gpdata/current/daily-bulletin.json,
+# the AMSAT Discord bot reads /tle/current/nasabare.txt): keep them all.
 set -eu
 
 WEB=/var/www/html
@@ -15,6 +16,7 @@ PY=/opt/gpdata/venv/bin/python
 JOBS=/opt/gpdata/jobs
 status=0
 
+# write <script> <format> <dest> [<second name for the same file>]
 write() {
     script=$1
     format=$2
@@ -32,10 +34,25 @@ write() {
         return
     fi
     wrote=yes
+    if [ $# -ge 4 ]; then
+        copy "$dest" "$4"
+    fi
+}
+
+copy() {
+    tmp="$2.tmp.$$"
+    if cp "$1" "$tmp" && mv "$tmp" "$2"; then
+        echo "generate-bulletins: wrote $2"
+    else
+        rm -f "$tmp"
+        echo "generate-bulletins: could not copy $1 to $2, kept the previous one" >&2
+        status=1
+    fi
 }
 
 # The "NASA bare" file www.amsat.org has always served next to the
-# bulletin (tle/current/nasabare.txt, and the same file as dailytle.txt):
+# bulletin (tle/current/nasabare.txt, and the same file as dailytle.txt),
+# now also published as gpdata/AMSAT-GeneralPerturbations.tle:
 # the bulletin's three-line element sets with no header and no /EX, names
 # with trailing blanks trimmed, and a "+" exponent sign in line 1 written
 # as a space, as the old files did.
@@ -58,11 +75,12 @@ write Bulletin.py     tle  "$WEB/tle/current/daily-bulletin.txt"
 if [ "$wrote" = yes ]; then
     bare "$WEB/tle/current/daily-bulletin.txt" "$WEB/tle/current/nasabare.txt"
     bare "$WEB/tle/current/daily-bulletin.txt" "$WEB/tle/current/dailytle.txt"
+    bare "$WEB/tle/current/daily-bulletin.txt" "$WEB/gpdata/AMSAT-GeneralPerturbations.tle"
 fi
-write Bulletin.py     json "$WEB/gpdata/current/daily-bulletin.json"
-write Bulletin.py     xml  "$WEB/gpdata/current/daily-bulletin.xml"
-write Bulletin.py     kvn  "$WEB/gpdata/current/daily-bulletin.kvn"
+write Bulletin.py     json "$WEB/gpdata/current/daily-bulletin.json" "$WEB/gpdata/AMSAT-GeneralPerturbations.json"
+write Bulletin.py     xml  "$WEB/gpdata/current/daily-bulletin.xml" "$WEB/gpdata/AMSAT-GeneralPerturbations.xml"
+write Bulletin.py     kvn  "$WEB/gpdata/current/daily-bulletin.kvn" "$WEB/gpdata/AMSAT-GeneralPerturbations.kvn"
 # SatPC32 reads its XML line by line, so it gets its own layout.
-write bulletinPC32.py xml  "$WEB/gpdata/current/daily-bulletinPC32.xml"
+write bulletinPC32.py xml  "$WEB/gpdata/current/daily-bulletinPC32.xml" "$WEB/gpdata/AMSAT-SatPC32.xml"
 
 exit $status
