@@ -1,0 +1,30 @@
+<!--
+  Template, not the live banner. Tracked in git.
+
+  To show a banner on orbdata.amsat.org: on the server, copy this file to
+  banner.md in this folder (/opt/services/gpdata/content/ on azure193) and
+  edit it. No restart or deploy needed. banner.md is never committed and a
+  deploy never touches it.
+
+  To remove the banner: delete banner.md or empty it.
+
+  The banners on orbdata.amsat.org, status.amsat.org and predict.amsat.org
+  use the light blue information box below. It's HTML because Markdown
+  can't set colours or borders. Inside an HTML block, Markdown isn't
+  converted, so use HTML there too: <strong> for bold, <a href="..."> for
+  links, <br><br> between paragraphs. Keep the same colours on all three
+  sites so announcements look the same.
+
+  For a plain announcement without the box, Markdown works on its own:
+
+    **Heads up:** the file names are changing on 1 January.
+    [More information](https://www.amsat.org/).
+
+  Links always open in a new tab; no target attribute needed.
+-->
+
+<div style="background:#d9edf7; border:1px solid #9acfea; border-left:6px solid #31708f; border-radius:4px; padding:10px 14px; color:#1f4e66;">
+<strong>Heads up:</strong> this is example banner content. Replace it with a real announcement.
+<br><br>
+A <a href="https://www.amsat.org/" style="color:#1f4e66; font-weight:bold;">link looks like this</a> and opens in a new tab.
+</div>

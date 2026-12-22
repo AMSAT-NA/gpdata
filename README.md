@@ -41,6 +41,29 @@ once an hour, not at the top or bottom of the hour.
 alerts about an hour after a missed run
 ([docs/agents/monitoring.md](docs/agents/monitoring.md)).
 
+## Site banner
+
+To show an announcement at the top of the landing page and the satellite
+list (a change to the files, for example), create `content/banner.md` on
+the server: `/opt/services/gpdata/content/banner.md` on azure193. Start
+from `content/banner.md.example` beside it, which has the same light blue
+box as status.amsat.org and predict.amsat.org:
+
+```
+cd /opt/services/gpdata/content
+cp banner.md.example banner.md
+nano banner.md
+```
+
+It needs no restart or deploy. New visitors see it at once; someone who
+just had the landing page open may see the old one for up to 5 minutes
+(the page is cached that long). Delete or empty the file to remove the
+banner. Markdown and HTML both work, and links open in a new tab. The file
+is never committed, and a deploy never touches it.
+
+The banner is on the web pages only. Programs that download the files
+don't see it.
+
 ## Run it locally
 
 Needs Docker.
@@ -54,10 +77,11 @@ of 2026-12-16. Sign in at http://localhost:8080/login.php as
 `dev@example.com` / `gpdata-dev`. `docker compose down -v` resets the
 database.
 
-Run the smoke test against the running stack:
+Run the tests against the running stack:
 
 ```
 tests/smoke.sh
+tests/banner.sh
 ```
 
 ## Layout
@@ -66,6 +90,7 @@ tests/smoke.sh
 |---|---|
 | `web/` | The PHP site (Apache document root): `index.php` (landing page: source, schedule, files), `database.php` (satellite list), `health.php` |
 | `lib/bootstrap.php` | Configuration, database connection and login checks shared by every page (outside the web root) |
+| `lib/banner.php`, `web/banner.php`, `content/` | The [site banner](#site-banner) |
 | `jobs/` | `gpupdate.py` (new elements from Space-Track), `Bulletin.py` (bulletins: `--format tle\|json\|xml\|kvn`), `bulletinPC32.py` (SatPC32 XML) |
 | `docker/` | Entrypoint, schedule (`crontab`) and job scripts (`bin/`) for the web container |
 | `db/init/` | Database and schema, run on an empty database volume |

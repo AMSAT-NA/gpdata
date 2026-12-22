@@ -21,6 +21,9 @@ services:
     volumes:
       - ./data/log:/var/log/gpdata
       - ./data/state:/var/lib/gpdata
+      # Site banner: content/banner.md, edited on the server and never
+      # overwritten by the deploy (see content/banner.md.example).
+      - ./content:/var/www/content:ro
     depends_on:
       db:
         condition: service_healthy

@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/../lib/bootstrap.php';
+require_once __DIR__ . '/../lib/banner.php';
 
 $verified = gpdata_current_user() !== null;
 gpdata_refresh_session();
@@ -248,6 +249,7 @@ echo "
       <a href='$siteUrl/gpdata/AMSAT-GeneralPerturbations.json'>GP Data</a>";
 echo "</div>";
 echo "<div class='right-pane'>";
+echo gpdata_banner_embed();
 echo "<table>
 <tr>
 <th>View</th>

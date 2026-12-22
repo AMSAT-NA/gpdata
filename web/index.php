@@ -6,6 +6,7 @@
  * database.php. Keep the schedule here in step with docker/crontab.
  */
 require_once __DIR__ . '/../lib/bootstrap.php';
+require_once __DIR__ . '/../lib/banner.php';
 
 header('Cache-Control: max-age=300');
 
@@ -116,7 +117,6 @@ td code { white-space: nowrap; }
   background: var(--accent); color: var(--card); text-decoration: none; font-weight: 600;
 }
 .latest { text-align: center; }
-.latest h2 { margin-bottom: 1rem; }
 .latest .status { max-width: 760px; margin: 0 auto; }
 .latest .status > div { padding: 1rem; }
 .badge {
@@ -125,6 +125,7 @@ td code { white-space: nowrap; }
 }
 .badge.ok { background: #1e7d32; }
 .badge.stale { background: #c62828; }
+iframe.banner { display: block; border: 0; width: 100%; height: 0; margin: 0 0 1.25rem; }
 footer { color: var(--muted); font-size: .9rem; text-align: center; }
 @media (max-width: 640px) { .what { display: none; } td code { white-space: normal; word-break: break-all; } }
 </style>
@@ -140,8 +141,8 @@ footer { color: var(--muted); font-size: .9rem; text-align: center; }
 </header>
 <main>
 
-<section class="latest">
-  <h2>Latest</h2>
+<?= gpdata_banner_embed('auto') ?>
+<section class="latest" aria-label="Data status">
 <?php if ($isCurrent): ?>
   <p class="badge ok">GP Data Current</p>
 <?php else: ?>

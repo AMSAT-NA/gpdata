@@ -2,4 +2,6 @@
 *.sql.gz
 # Database dumps hold user data; only db/init and db/seed are committed.
 /*.sql
+# Site banner: edited on the server, never committed (content/banner.md.example)
+/content/banner.md
 __pycache__/

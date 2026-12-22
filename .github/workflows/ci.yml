@@ -44,6 +44,8 @@ jobs:
           [ "$(docker inspect -f '{{.RestartCount}}' "$(docker compose ps -q db)")" = 0 ]
       - name: Smoke test
         run: tests/smoke.sh
+      - name: Site banner
+        run: tests/banner.sh
       # CI has no Space-Track login, so gpupdate.py can't run here. Check
       # that the jobs' user can write the spacetrack cache (it couldn't on
       # the first azure193 deploy: www-data's home isn't writable).
