@@ -262,8 +262,7 @@ footer .small a { color: inherit; display: inline-block; padding: .3rem 0; }
   <p><a class="support" target="_blank" rel="noopener" href="https://www.amsat.org/donations/amsat-general-fund-donations/">Support AMSAT</a></p>
   <p>Questions? E-mail support at: webmaster@amsat.org</p>
   <p class="small"><?php if ($commit !== '' && $deployed !== false): ?>Last updated <?= gmdate('m/d/Y H:i', $deployed) ?> UTC (commit <?= $h(substr($commit, 0, 7)) ?>) &middot; <?php endif; ?><a target="_blank" rel="noopener" href="https://github.com/AMSAT-NA/gpdata/blob/main/ACKNOWLEDGMENTS.md">Acknowledgments</a> &middot;
-  <a target="_blank" rel="noopener" href="/health.php">Status</a> &middot;
-  <a target="_blank" rel="noopener" href="https://github.com/AMSAT-NA/gpdata/commits/main">Changelog</a></p>
+  <a target="_blank" rel="noopener" href="https://github.com/AMSAT-NA/gpdata/blob/main/CHANGELOG">Changelog</a></p>
 </footer>
 </main>
 </body>

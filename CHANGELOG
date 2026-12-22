@@ -1,0 +1,45 @@
+AMSAT Orbital Elements (gpdata)
+Site: https://orbdata.amsat.org
+
+Dates are UTC. Entries before PR #26 were written afterwards, from the
+repository's pull requests and deploy history.
+
+CHANGE LOG:
+2026-12-17:
+    - First version in this repository: the orbital elements site and jobs
+      brought over from newark192, now running in containers. Pages that
+      change data check the sign-in on the server, and the page that could
+      empty the database is gone. (PR #1)
+
+2026-12-19:
+    - First deployed to https://orbdata.amsat.org. (PR #2, PR #4, PR #5)
+    - health.php reports whether the Space-Track update and the files are
+      fresh, for Uptime Kuma. (PR #6)
+    - Fixed the Space-Track update, which had failed on the new server
+      since the first deploy. (PR #7)
+    - Files are written straight after each Space-Track update, so they
+      are new by 00:00 and 12:00 UTC instead of 01:15 and 13:15. (PR #8)
+    - New landing page with the data source, schedule and files, and a
+      badge showing whether the data is current. The satellite list moved
+      to database.php. (PR #9, PR #10)
+
+2026-12-20:
+    - Simpler Uptime Kuma setup: two monitors instead of five.
+      Documentation only. (PR #11, PR #12)
+    - Added nasabare.txt and dailytle.txt under /tle/current/: the TLE file
+      without its header, as on www.amsat.org. (PR #13)
+
+2026-12-21:
+    - MariaDB image updated. (PR #19, PR #20)
+    - nasabare.txt and dailytle.txt marked as deprecated. They still
+      work. (PR #22)
+
+2026-12-22:
+    - New file names: AMSAT-GeneralPerturbations (.tle, .json, .kvn, .xml)
+      and AMSAT-SatPC32.xml, under /gpdata/. All the older names are
+      deprecated but still work. (Issue #23, PR #24)
+    - Announcement banner on the landing page, edited on the server as on
+      status.amsat.org and predict.amsat.org. (Issue #25, PR #26)
+    - Landing page: clearer wording, KVN listed before XML, a better
+      layout on phones, and the footer the other AMSAT tools use. Added
+      this CHANGELOG and ACKNOWLEDGMENTS.md. (Issue #25, PR #26)

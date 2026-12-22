@@ -63,10 +63,8 @@ list in step with `docker/crontab` and `generate-bulletins.sh`.
 
 ## Landing page footer
 
-The same footer as satellite-status and satellite-pass-predictions. This
-repository has no CHANGELOG file and no API, so *Changelog* goes to the
-commit list on `main` and *Status* (`health.php`) takes the API link's
-place. *Last updated* and the commit come from `APP_DEPLOYED_AT` and
+The same footer as satellite-status and satellite-pass-predictions,
+without their API link: gpdata has no API. *Last updated* and the commit come from `APP_DEPLOYED_AT` and
 `APP_COMMIT_SHA`, set by the deploy.
 
 ## Site banner
