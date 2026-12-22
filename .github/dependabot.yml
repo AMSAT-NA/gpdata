@@ -1,6 +1,6 @@
 # Dependabot: base image, compose images, GitHub Actions and the bulletin
 # generator's Python packages. Policy: docs/security-baseline.md and
-# docs/agents/IMAGE-UPDATES.md in AMSAT-NA/amsat-it-infra.
+# docs/agents/IMAGE-UPDATES.md in the AMSAT IT Internal repo.
 #
 # dependabot-automerge.yml merges digest, patch and minor updates once
 # ci.yml passes and starts deploy.yml; majors and MariaDB minors wait for

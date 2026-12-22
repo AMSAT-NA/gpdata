@@ -81,8 +81,8 @@ jobs:
           chmod 600 ~/.ssh/deploy_key
           ssh-keyscan -H "$HOST_ADDRESS" >> ~/.ssh/known_hosts
 
-      # Same .env as satellite-status (amsat-it-infra CONVENTIONS.md,
-      # "App .env and MariaDB"): names in variables, passwords in secrets,
+      # Same .env as satellite-status (AMSAT IT Internal repo,
+      # CONVENTIONS.md, "App .env and MariaDB"): names in variables, passwords in secrets,
       # root password random, auto-upgrade on. Secrets come in through
       # env, never pasted into the script. Compose reads .env values
       # literally, so a value must not contain quotes, spaces or newlines.

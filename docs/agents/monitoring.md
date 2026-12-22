@@ -61,7 +61,7 @@ status doesn't fail a deploy.
 ## Kuma monitors
 
 Set up by hand at kuma.amsat.org (Kuma's monitors are not in any repo;
-amsat-it-infra `docs/runbooks/deploy-service.md`). Two monitors cover
+AMSAT IT Internal repo, `docs/runbooks/deploy-service.md`). Two monitors cover
 everything: one for uptime, one for freshness. Retries 1 on both, so a
 single slow answer doesn't page anyone.
 

@@ -5,7 +5,7 @@ new home is azure193 at https://orbdata.amsat.org ([deploy.md](deploy.md)).
 Consumers today read `https://newark192.amsat.org/...`, so newark192 and
 azure193 can run side by side until the consumers move.
 
-1. **DNS and secrets.** The `orbdata` record (amsat-it-infra, Terraform)
+1. **DNS and secrets.** The `orbdata` record (AMSAT IT Internal repo, Terraform)
    is applied, and the repository has the variables and secrets in
    [deploy.md](deploy.md). Space-Track: newark192's login for now, an
    AMSAT-owned account before newark192 is retired.

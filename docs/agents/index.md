@@ -2,8 +2,9 @@
 
 Decisions about how gpdata is built, tested and deployed, and why. Where
 this folder says nothing, follow `docs/agents/` in
-[AMSAT-NA/amsat-it-infra](https://github.com/AMSAT-NA/amsat-it-infra/tree/main/docs/agents)
-(conventions, repository security, image updates).
+the AMSAT IT Internal repo (conventions, repository security, image
+updates). That repo is private and this one is public: call it that, with
+no name or link (Matt, 2026-12-22).
 
 * [architecture.md](architecture.md) - What runs where, configuration, the login model, the database, what is still to do
 * [deploy.md](deploy.md) - Deploying to azure193 (orbdata.amsat.org): the workflow, variables and secrets, what lives on the server
