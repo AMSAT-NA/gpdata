@@ -10,12 +10,13 @@ and published twice a day:
 | CCSDS OMM, XML | `/gpdata/AMSAT-GeneralPerturbations.xml` |
 | CCSDS OMM, KVN | `/gpdata/AMSAT-GeneralPerturbations.kvn` |
 | CCSDS OMM, XML for SatPC32 | `/gpdata/AMSAT-SatPC32.xml?GROUP` (`?GROUP` tells SatPC32 to read it as XML) |
-| TLE with the bulletin header | `/tle/current/daily-bulletin.txt` |
 
 The older addresses (`/gpdata/current/daily-bulletin.*`,
-`/gpdata/current/daily-bulletinPC32.xml`, `/tle/current/nasabare.txt` and
-`/tle/current/dailytle.txt`) still carry the same content. They are
-deprecated and will be removed in the future.
+`/gpdata/current/daily-bulletinPC32.xml`, `/tle/current/nasabare.txt`,
+`/tle/current/dailytle.txt` and `/tle/current/daily-bulletin.txt`) still
+work. They are deprecated and will be removed in the future. The contents
+are the same, except that `daily-bulletin.txt` is the TLE file with a
+bulletin header on top.
 
 plus a browsable satellite list with per-satellite downloads, and admin
 pages for adding and editing satellites. Maintained by Joe Fitzgerald

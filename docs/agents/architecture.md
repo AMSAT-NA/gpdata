@@ -34,13 +34,13 @@ clear once downloaded, no `/current/`). Advertise the SatPC32 one with
 `?GROUP` on the end: the server ignores it, SatPC32 takes it as "this is
 XML".
 
-The older names are deprecated but still published with the same content,
-because other tools read them. No removal date is set; don't drop one
+The older names are deprecated but still published, because other tools read them. No removal date is set; don't drop one
 without Joe's and Matt's say. `generate-bulletins.sh` writes both names in
-the same run and `tests/smoke.sh` checks they match.
+the same run and `tests/smoke.sh` checks they match
+(`daily-bulletin.txt` differs by its header).
 
-`/tle/current/daily-bulletin.txt` (the TLE with a bulletin header; no new
-name, not deprecated) and `/gpdata/current/daily-bulletin.{json,xml,kvn}`
+`/tle/current/daily-bulletin.txt` (the TLE with a bulletin header; also
+deprecated, replaced by the headerless `.tle`; Matt, 2026-12-22) and `/gpdata/current/daily-bulletin.{json,xml,kvn}`
 and `/gpdata/current/daily-bulletinPC32.xml` (SatPC32 reads it line by
 line, so its layout matters) are fetched by other tools; satellite-status's
 daily gpdata sync reads the JSON. Don't move or rename them.

@@ -45,10 +45,10 @@ $files = [
     ['KVN', '/gpdata/AMSAT-GeneralPerturbations.kvn', 'The same elements as CCSDS OMM keyword = value text, one block per satellite.'],
     // SatPC32 takes ?GROUP on the end of the address as "this is XML".
     ['XML for SatPC32', '/gpdata/AMSAT-SatPC32.xml?GROUP', 'A complete CCSDS OMM per satellite, one per line, the layout SatPC32 reads. In SatPC32, enter the address with ?GROUP on the end, so it reads the file as XML.'],
-    ['TLE bulletin', '/tle/current/daily-bulletin.txt', 'The TLE elements after the AMSAT bulletin header text.'],
 ];
-// Deprecated addresses, still published => the file with the same content.
+// Deprecated addresses, still published => the file that replaces each.
 $oldFiles = [
+    '/tle/current/daily-bulletin.txt' => 'AMSAT-GeneralPerturbations.tle',
     '/tle/current/nasabare.txt' => 'AMSAT-GeneralPerturbations.tle',
     '/tle/current/dailytle.txt' => 'AMSAT-GeneralPerturbations.tle',
     '/gpdata/current/daily-bulletin.json' => 'AMSAT-GeneralPerturbations.json',
@@ -177,8 +177,9 @@ footer { color: var(--muted); font-size: .9rem; text-align: center; }
   </table>
   <details>
     <summary>Older addresses (deprecated)</summary>
-    <p>These still work, with the same content, but will be removed in the future. Please move to
-    the new names.</p>
+    <p>These still work, but will be removed in the future. Please move to the new names. The
+    contents are the same, except that the new TLE file leaves out the header text of
+    <code>daily-bulletin.txt</code>.</p>
     <ul>
 <?php foreach ($oldFiles as $old => $new): ?>
       <li><code><?= $h($old) ?></code> is now <code><?= $h($new) ?></code></li>
