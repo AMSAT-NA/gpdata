@@ -18,6 +18,10 @@ if curl -s "$B/" | grep -q "AMSAT-GeneralPerturbations.json"; then echo "ok   ho
 if curl -s "$B/" | grep -q "GP Data Current"; then echo "ok   home page says the data is current"; else echo "FAIL home page doesn't say current"; fail=1; fi
 check 302 "$(code "$B/gpdata/current/")" "bulletin directory redirects to the file list"
 if curl -s -L "$B/database.php" | grep -q "AO-07"; then echo "ok   satellite list lists satellites"; else echo "FAIL satellite list lists no satellites"; fail=1; fi
+LIST=$(curl -s -L "$B/database.php")
+for x in tle json; do
+    if echo "$LIST" | grep -q "/gpdata/AMSAT-GeneralPerturbations.$x'"; then echo "ok   satellite list links to the .$x file"; else echo "FAIL satellite list doesn't link to the .$x file"; fail=1; fi
+done
 for p in /gpdata/AMSAT-GeneralPerturbations.tle /gpdata/AMSAT-GeneralPerturbations.json \
          /gpdata/AMSAT-GeneralPerturbations.xml /gpdata/AMSAT-GeneralPerturbations.kvn \
          '/gpdata/AMSAT-SatPC32.xml?GROUP' \
