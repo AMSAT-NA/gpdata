@@ -14,7 +14,8 @@ record (`orbdata` CNAME to azure193, proxied, in
 1. Runs `ci.yml` as its gate.
 2. Builds the web image and pushes `amsatorg.azurecr.io/gpdata:<sha>` and
    `:latest` (OIDC login, `AZURE_ACR_CLIENT_ID`).
-3. Writes `.env`, `deploy/docker-compose.yml` and `db/init/` to
+3. Writes `.env`, `deploy/docker-compose.yml`, `db/init/` and
+   `content/banner.md.example` to
    `/opt/services/gpdata/` over SSH, then `docker compose pull` and
    `up -d --wait`.
 4. Checks the public URL: login page served, files that must not be
@@ -86,6 +87,7 @@ re-running the deploy.
 | `/opt/services/gpdata/docker-compose.yml`, `.env`, `db/init/` | Written by every deploy |
 | `/opt/services/gpdata/data/log/signin.log` | Admin sign-ins, kept across deploys (fail2ban can read it) |
 | `/opt/services/gpdata/data/state/gpupdate.json` | When the Space-Track update last succeeded, for `health.php`; kept across deploys |
+| `/opt/services/gpdata/content/banner.md` | The [site banner](../../README.md#site-banner), if there is one. Edited by hand, never touched by a deploy |
 | volume `gpdata_db-data` | Both databases (`gpdata`, `sat_tle`) |
 
 The bulletins live inside the web container and are rebuilt at every

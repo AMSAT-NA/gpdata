@@ -24,6 +24,9 @@ services:
       SPACETRACK_PASSWORD: ${SPACETRACK_PASSWORD:-}
       # Plain http locally: a Secure cookie would never come back.
       COOKIE_SECURE: "false"
+    # Create content/banner.md to try the site banner (gitignored).
+    volumes:
+      - ./content:/var/www/content:ro
     depends_on:
       db:
         condition: service_healthy

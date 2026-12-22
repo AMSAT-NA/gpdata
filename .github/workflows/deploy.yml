@@ -123,12 +123,14 @@ jobs:
             echo "SPACETRACK_PASSWORD=$SPACETRACK_PASSWORD"
           } > /tmp/gpdata.env
 
-      # data/ (the sign-in log) stays on the server untouched.
-      - name: Ship compose file, .env and database init scripts
+      # data/ (the sign-in log) and content/banner.md (the site banner) stay
+      # on the server untouched; only the banner template is copied.
+      - name: Ship compose file, .env, database init scripts and banner template
         run: |
-          ssh -i ~/.ssh/deploy_key "$TARGET" "mkdir -p $DIR/db/init $DIR/data/log"
+          ssh -i ~/.ssh/deploy_key "$TARGET" "mkdir -p $DIR/db/init $DIR/data/log $DIR/content"
           scp -i ~/.ssh/deploy_key deploy/docker-compose.yml "$TARGET:$DIR/docker-compose.yml"
           scp -i ~/.ssh/deploy_key db/init/00-databases.sh db/init/01-schema.sql "$TARGET:$DIR/db/init/"
+          scp -i ~/.ssh/deploy_key content/banner.md.example "$TARGET:$DIR/content/banner.md.example"
           scp -i ~/.ssh/deploy_key /tmp/gpdata.env "$TARGET:$DIR/.env"
           ssh -i ~/.ssh/deploy_key "$TARGET" "chmod 600 $DIR/.env"
 

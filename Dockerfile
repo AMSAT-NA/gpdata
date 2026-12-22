@@ -8,6 +8,11 @@ RUN docker-php-ext-install mysqli \
     && apt-get install -y --no-install-recommends curl python3 python3-venv \
     && rm -rf /var/lib/apt/lists/*
 
+# mbstring: Parsedown (the site banner) needs it, and the PHP 8.6 images no
+# longer include it (same fix as satellite-status).
+RUN php -m | grep -qx mbstring \
+    || { docker-php-ext-configure mbstring --disable-mbregex && docker-php-ext-install mbstring; }
+
 # PHP's production settings: errors go to the container logs, not to
 # visitors. The official image ships no php.ini.
 RUN mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"

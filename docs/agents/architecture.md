@@ -1,9 +1,13 @@
 # Architecture and decisions
 
-gpdata publishes AMSAT's orbital elements for amateur satellites, in TLE,
-CCSDS OMM (JSON, XML, KVN) and SatPC32 formats, and gives admins web pages
-to manage the satellite list. Joe Fitzgerald (AMSAT Orbital Analysis)
-owns it. Until December 2026 it ran directly on newark192 (called orbdata
+gpdata publishes AMSAT's orbital elements for amateur satellites as
+TLE, JSON, KVN, XML and an XML file for SatPC32, and gives admins web
+pages to manage the satellite list. Only the SatPC32 file carries the full
+CCSDS OMM metadata: the KVN and XML use OMM names but leave out
+`CENTER_NAME`, `REF_FRAME`, `TIME_SYSTEM` and `MEAN_ELEMENT_THEORY`, and
+the KVN's `CREATION_DATE` and `ORIGINATOR` are blank. Keep the file table in
+the README the same as the one in `web/index.php`. Joe Fitzgerald (AMSAT
+Orbital Elements Manager) owns gpdata. Until December 2026 it ran directly on newark192 (called orbdata
 on the old GitLab); this repository is its first home in git.
 
 ## What runs
@@ -61,6 +65,33 @@ down. The bulletin directories (`/tle/`, `/gpdata/`, `.../current/`) have
 an `index.php` that redirects to its file list. Keep its schedule and file
 list in step with `docker/crontab` and `generate-bulletins.sh`.
 
+## Landing page footer
+
+The same footer as satellite-status and satellite-pass-predictions,
+without their API link: gpdata has no API. *Last updated* and the commit come from `APP_DEPLOYED_AT` and
+`APP_COMMIT_SHA`, set by the deploy.
+
+## Site banner
+
+`content/banner.md` (Markdown or HTML) shows at the top of the landing
+page (and only there: Matt, 2026-12-22); no file, or an empty one, means no banner.
+How to use it is in the [README](../../README.md#site-banner). Same design
+as satellite-status and satellite-pass-predictions, so announcements work
+and look the same on all three; keep the colours in
+`content/banner.md.example` the same in the three repositories.
+
+- **In an iframe** (`web/banner.php`), so a broken banner can't break the
+  page. `lib/banner.php` prints the frame, or nothing without a banner.
+- **Raw HTML is allowed** because only server admins can write the file.
+  Don't reuse the renderer for anything users submit.
+- **Outside the web root** (`/var/www/content`, mounted read-only), so the
+  source is never served. The other two keep it in the web root and block
+  it in Apache.
+- **No database**, so the landing page can carry a notice during a
+  database outage.
+- `lib/Parsedown.php` is the vendored renderer, the same version as in the
+  other two. It needs `mbstring`, which the Dockerfile installs.
+
 ## Configuration
 
 Everything comes from the environment (`.env.example`); `lib/bootstrap.php`
@@ -108,7 +139,8 @@ never commit one (`.gitignore` blocks `*.sql` at the root and `*.sql.gz`).
 
 `.github/workflows/ci.yml`: PHP/Python syntax, shellcheck, then the whole
 stack with the seed data and `tests/smoke.sh` (bulletins, files that must
-not be served, login enforcement, an admin round trip).
+not be served, login enforcement, an admin round trip) and
+`tests/banner.sh` (the site banner on, empty and off).
 
 ## Repository security
 
