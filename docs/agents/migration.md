@@ -45,7 +45,7 @@ azure193 can run side by side until the consumers move.
    satellite-pass-predictions becomes
    `https://orbdata.amsat.org/gpdata/current/daily-bulletin.json`; tell
    Joe and other users (SatPC32 users read
-   `/gpdata/current/daily-bulletinPC32.xml`) the new address.
+   `/gpdata/AMSAT-SatPC32.xml?GROUP`) the new address.
 7. **Stop newark192**: its cron jobs (Bulletin.py, bulletinPC32.py and
    gpupdate.py, the last in a user crontab) so admins only edit the new
    copy, and keep newark192's data until the new one has run for a week.

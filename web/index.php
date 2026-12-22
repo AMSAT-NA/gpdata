@@ -26,7 +26,7 @@ if ($raw !== false) {
     $updateTime = $t === false ? null : $t;
 }
 
-$jsonFile = __DIR__ . '/gpdata/current/daily-bulletin.json';
+$jsonFile = __DIR__ . '/gpdata/AMSAT-GeneralPerturbations.json';
 $published = @filemtime($jsonFile) ?: null;
 $satellites = null;
 if ($published !== null) {
@@ -34,18 +34,27 @@ if ($published !== null) {
     $satellites = is_array($list) ? count($list) : null;
 }
 // The TLE files leave out catalog numbers above 69999 (see the Files
-// section), so they can list fewer satellites than the OMM files.
-$bareLines = @file(__DIR__ . '/tle/current/nasabare.txt', FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+// section), so they can list fewer satellites than the JSON file.
+$bareLines = @file(__DIR__ . '/gpdata/AMSAT-GeneralPerturbations.tle', FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
 $tleSatellites = is_array($bareLines) ? intdiv(count($bareLines), 3) : null;
 
 $files = [
-    ['TLE bulletin', '/tle/current/daily-bulletin.txt', 'Two-line elements (name, line 1, line 2) after the AMSAT bulletin header text. Works with nearly every tracking program.'],
-    ['TLE, no header', '/tle/current/nasabare.txt', 'The same element sets as the TLE bulletin with no header text ("NASA bare"), for programs that want only the elements.', true],
-    ['TLE, no header', '/tle/current/dailytle.txt', 'The same file as nasabare.txt, under the other name www.amsat.org has used for it.', true],
-    ['OMM, JSON', '/gpdata/current/daily-bulletin.json', 'A JSON list, one record per satellite: its AMSAT name, the CCSDS OMM mean elements and TLE parameters, plus period, apogee, perigee and country.'],
-    ['OMM, XML', '/gpdata/current/daily-bulletin.xml', 'The same elements as XML, one segment per satellite, using the CCSDS OMM element names.'],
-    ['OMM, KVN', '/gpdata/current/daily-bulletin.kvn', 'The same elements as CCSDS OMM keyword = value text, one block per satellite.'],
-    ['OMM, XML for SatPC32', '/gpdata/current/daily-bulletinPC32.xml', 'A complete CCSDS OMM per satellite, one per line, the layout SatPC32 reads. Use this one in SatPC32.'],
+    ['TLE', '/gpdata/AMSAT-GeneralPerturbations.tle', 'Two-line elements (name, line 1, line 2) with no header text. Works with nearly every tracking program.'],
+    ['JSON', '/gpdata/AMSAT-GeneralPerturbations.json', 'A JSON list, one record per satellite: its AMSAT name, the CCSDS OMM mean elements and TLE parameters, plus period, apogee, perigee and country.'],
+    ['XML', '/gpdata/AMSAT-GeneralPerturbations.xml', 'The same elements as XML, one segment per satellite, using the CCSDS OMM element names.'],
+    ['KVN', '/gpdata/AMSAT-GeneralPerturbations.kvn', 'The same elements as CCSDS OMM keyword = value text, one block per satellite.'],
+    // SatPC32 takes ?GROUP on the end of the address as "this is XML".
+    ['XML for SatPC32', '/gpdata/AMSAT-SatPC32.xml?GROUP', 'A complete CCSDS OMM per satellite, one per line, the layout SatPC32 reads. In SatPC32, enter the address with ?GROUP on the end, so it reads the file as XML.'],
+];
+// Deprecated addresses, still published => the file that replaces each.
+$oldFiles = [
+    '/tle/current/daily-bulletin.txt' => 'AMSAT-GeneralPerturbations.tle',
+    '/tle/current/nasabare.txt' => 'AMSAT-GeneralPerturbations.tle',
+    '/tle/current/dailytle.txt' => 'AMSAT-GeneralPerturbations.tle',
+    '/gpdata/current/daily-bulletin.json' => 'AMSAT-GeneralPerturbations.json',
+    '/gpdata/current/daily-bulletin.xml' => 'AMSAT-GeneralPerturbations.xml',
+    '/gpdata/current/daily-bulletin.kvn' => 'AMSAT-GeneralPerturbations.kvn',
+    '/gpdata/current/daily-bulletinPC32.xml' => 'AMSAT-SatPC32.xml',
 ];
 // "Current" while the bulletins are younger than one 12-hour publish
 // interval plus 15 minutes, so a normal run never turns it red.
@@ -99,7 +108,8 @@ table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; padding: .6rem .5rem; border-top: 1px solid var(--line); vertical-align: top; }
 th { color: var(--muted); font-weight: 600; font-size: .9rem; border-top: none; }
 td.what { color: var(--muted); font-size: .95rem; }
-td.what .deprecated { color: var(--text); }
+details { margin: .75rem 0; color: var(--muted); }
+summary { cursor: pointer; }
 td code { white-space: nowrap; }
 .button {
   display: inline-block; margin-top: .5rem; padding: .55rem 1rem; border-radius: 6px;
@@ -157,19 +167,30 @@ footer { color: var(--muted); font-size: .9rem; text-align: center; }
   <h2>Files</h2>
   <table>
     <tr><th>Format</th><th>Address</th><th class="what">What it is</th></tr>
-<?php foreach ($files as $file): [$name, $path, $what] = $file; $deprecated = $file[3] ?? false; ?>
+<?php foreach ($files as [$name, $path, $what]): ?>
     <tr>
       <td><?= $h($name) ?></td>
       <td><a target="_blank" rel="noopener" href="<?= $h($siteUrl . $path) ?>"><code><?= $h($path) ?></code></a></td>
-      <td class="what"><?php if ($deprecated): ?><strong class="deprecated">Deprecated, will be removed in the future.</strong> <?php endif; ?><?= $h($what) ?></td>
+      <td class="what"><?= $h($what) ?></td>
     </tr>
 <?php endforeach; ?>
   </table>
-  <p>The addresses stay the same; only the contents change. The OMM files list every active
-  satellite. The TLE format has room for five-digit catalog numbers only, so the three TLE files
+  <details>
+    <summary>Older addresses (deprecated)</summary>
+    <p>These still work, but will be removed in the future. Please move to the new names. The
+    contents are the same, except that the new TLE file leaves out the header text of
+    <code>daily-bulletin.txt</code>.</p>
+    <ul>
+<?php foreach ($oldFiles as $old => $new): ?>
+      <li><code><?= $h($old) ?></code> is now <code><?= $h($new) ?></code></li>
+<?php endforeach; ?>
+    </ul>
+  </details>
+  <p>The addresses in the table stay the same; only the contents change. The JSON, XML and KVN
+  files list every active satellite. The TLE format has room for five-digit catalog numbers only, so the TLE files
   list satellites numbered up to 69999. The five-digit catalog ran out there in July 2026
   (70000&ndash;99999 is kept for temporary and analyst objects), and newer objects are numbered
-  100000 and up, so they appear in the OMM files only.</p>
+  100000 and up, so they appear in the JSON, XML and KVN files only.</p>
   <p>You can also browse the satellite list and download elements for single satellites.</p>
   <a target="_blank" rel="noopener" class="button" href="<?= $h($siteUrl) ?>/database.php">Browse the satellite list</a>
 </section>

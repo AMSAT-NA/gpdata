@@ -5,12 +5,18 @@ and published twice a day:
 
 | Format | URL path |
 |---|---|
-| TLE bulletin | `/tle/current/daily-bulletin.txt` |
-| TLE, no header ("NASA bare") | `/tle/current/nasabare.txt` (same file: `/tle/current/dailytle.txt`). Deprecated, will be removed in the future. |
-| CCSDS OMM, JSON | `/gpdata/current/daily-bulletin.json` |
-| CCSDS OMM, XML | `/gpdata/current/daily-bulletin.xml` |
-| CCSDS OMM, KVN | `/gpdata/current/daily-bulletin.kvn` |
-| CCSDS OMM, XML for SatPC32 | `/gpdata/current/daily-bulletinPC32.xml` |
+| TLE | `/gpdata/AMSAT-GeneralPerturbations.tle` |
+| CCSDS OMM, JSON | `/gpdata/AMSAT-GeneralPerturbations.json` |
+| CCSDS OMM, XML | `/gpdata/AMSAT-GeneralPerturbations.xml` |
+| CCSDS OMM, KVN | `/gpdata/AMSAT-GeneralPerturbations.kvn` |
+| CCSDS OMM, XML for SatPC32 | `/gpdata/AMSAT-SatPC32.xml?GROUP` (`?GROUP` tells SatPC32 to read it as XML) |
+
+The older addresses (`/gpdata/current/daily-bulletin.*`,
+`/gpdata/current/daily-bulletinPC32.xml`, `/tle/current/nasabare.txt`,
+`/tle/current/dailytle.txt` and `/tle/current/daily-bulletin.txt`) still
+work. They are deprecated and will be removed in the future. The contents
+are the same, except that `daily-bulletin.txt` is the TLE file with a
+bulletin header on top.
 
 plus a browsable satellite list with per-satellite downloads, and admin
 pages for adding and editing satellites. Maintained by Joe Fitzgerald
