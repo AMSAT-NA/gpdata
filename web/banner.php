@@ -1,7 +1,7 @@
 <?php
 /*
  * Renders content/banner.md (Markdown and raw HTML) as a small HTML
- * document for the <iframe> that gpdata_banner_embed() puts on the pages.
+ * document for the <iframe> that gpdata_banner_embed() puts on the landing page.
  *
  * Raw HTML is allowed because only server admins can write the file.
  * Don't reuse this for anything users submit. No database access, so a
@@ -10,12 +10,10 @@
 require_once __DIR__ . '/../lib/banner.php';
 require_once __DIR__ . '/../lib/Parsedown.php';
 
-function gpdata_banner_document(string $body, bool $autoTheme): string
+function gpdata_banner_document(string $body): string
 {
-    $style = 'body{display:flow-root;margin:0;font:14px/1.43 "Helvetica Neue",Helvetica,Arial,sans-serif;color:#333}body>p{margin:8px 12px}a{color:#0b5cad}';
-    if ($autoTheme) {
-        $style .= '@media (prefers-color-scheme:dark){body{color:#e6e9ef}a{color:#6db3ff}}';
-    }
+    $style = 'body{display:flow-root;margin:0;font:14px/1.43 "Helvetica Neue",Helvetica,Arial,sans-serif;color:#333}body>p{margin:8px 12px}a{color:#0b5cad}'
+        . '@media (prefers-color-scheme:dark){body{color:#e6e9ef}a{color:#6db3ff}}';
     // Tells the page how tall the banner is, again whenever it changes
     // (a narrower window wraps the text onto more lines).
     $script = <<<'JS'
@@ -51,7 +49,7 @@ header('Content-Type: text/html; charset=utf-8');
 header('Cache-Control: no-cache');
 try {
     $text = gpdata_banner_text();
-    echo $text === null ? '' : gpdata_banner_document((new Parsedown())->text($text), ($_GET['theme'] ?? '') === 'auto');
+    echo $text === null ? '' : gpdata_banner_document((new Parsedown())->text($text));
 } catch (Throwable $e) {
     error_log('banner.php: ' . $e->getMessage()); // never an error on the page
 }

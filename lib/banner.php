@@ -1,9 +1,9 @@
 <?php
 /*
- * Site banner: an announcement at the top of the public pages, shown
+ * Site banner: an announcement at the top of the landing page, shown
  * while content/banner.md exists and isn't empty. Edited on the server,
  * never committed (see content/banner.md.example). web/banner.php renders
- * it; the pages embed that in an <iframe>, so a broken banner can't break
+ * it; the page embeds that in an <iframe>, so a broken banner can't break
  * the page around it. Same approach as satellite-status and
  * satellite-pass-predictions.
  */
@@ -18,18 +18,16 @@ function gpdata_banner_text(): ?string
 }
 
 /**
- * The banner frame, or '' when there is no banner. $theme 'auto' is for
- * pages that follow the visitor's light or dark setting. The frame
+ * The banner frame, or '' when there is no banner. The frame
  * reports its height by postMessage; only messages from it are trusted.
  */
-function gpdata_banner_embed(string $theme = 'light'): string
+function gpdata_banner_embed(): string
 {
     if (gpdata_banner_text() === null) {
         return '';
     }
-    $src = 'banner.php' . ($theme === 'auto' ? '?theme=auto' : '');
     return <<<HTML
-        <iframe id="site-banner" class="banner" src="$src" title="Site announcement" scrolling="no"></iframe>
+        <iframe id="site-banner" class="banner" src="banner.php" title="Site announcement" scrolling="no"></iframe>
         <script>
         (function () {
           var frame = document.getElementById("site-banner");

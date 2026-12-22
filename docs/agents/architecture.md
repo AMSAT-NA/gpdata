@@ -61,10 +61,18 @@ down. The bulletin directories (`/tle/`, `/gpdata/`, `.../current/`) have
 an `index.php` that redirects to its file list. Keep its schedule and file
 list in step with `docker/crontab` and `generate-bulletins.sh`.
 
+## Landing page footer
+
+The same footer as satellite-status and satellite-pass-predictions. This
+repository has no CHANGELOG file and no API, so *Changelog* goes to the
+commit list on `main` and *Status* (`health.php`) takes the API link's
+place. *Last updated* and the commit come from `APP_DEPLOYED_AT` and
+`APP_COMMIT_SHA`, set by the deploy.
+
 ## Site banner
 
 `content/banner.md` (Markdown or HTML) shows at the top of the landing
-page and the satellite list; no file, or an empty one, means no banner.
+page (and only there: Matt, 2026-12-22); no file, or an empty one, means no banner.
 How to use it is in the [README](../../README.md#site-banner). Same design
 as satellite-status and satellite-pass-predictions, so announcements work
 and look the same on all three; keep the colours in
@@ -79,8 +87,6 @@ and look the same on all three; keep the colours in
   it in Apache.
 - **No database**, so the landing page can carry a notice during a
   database outage.
-- **Light and dark.** The landing page follows the visitor's setting and
-  asks for `banner.php?theme=auto`; the satellite list is light only.
 - `lib/Parsedown.php` is the vendored renderer, the same version as in the
   other two. It needs `mbstring`, which the Dockerfile installs.
 

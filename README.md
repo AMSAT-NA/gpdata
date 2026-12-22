@@ -7,8 +7,8 @@ and published twice a day:
 |---|---|
 | TLE | `/gpdata/AMSAT-GeneralPerturbations.tle` |
 | CCSDS OMM, JSON | `/gpdata/AMSAT-GeneralPerturbations.json` |
-| CCSDS OMM, XML | `/gpdata/AMSAT-GeneralPerturbations.xml` |
 | CCSDS OMM, KVN | `/gpdata/AMSAT-GeneralPerturbations.kvn` |
+| CCSDS OMM, XML | `/gpdata/AMSAT-GeneralPerturbations.xml` |
 | CCSDS OMM, XML for SatPC32 | `/gpdata/AMSAT-SatPC32.xml?GROUP` (`?GROUP` tells SatPC32 to read it as XML) |
 
 The older addresses (`/gpdata/current/daily-bulletin.*`,
@@ -43,8 +43,8 @@ alerts about an hour after a missed run
 
 ## Site banner
 
-To show an announcement at the top of the landing page and the satellite
-list (a change to the files, for example), create `content/banner.md` on
+To show an announcement at the top of the landing page (a change
+to the files, for example), create `content/banner.md` on
 the server: `/opt/services/gpdata/content/banner.md` on azure193. Start
 from `content/banner.md.example` beside it, which has the same light blue
 box as status.amsat.org and predict.amsat.org:
@@ -61,7 +61,7 @@ just had the landing page open may see the old one for up to 5 minutes
 banner. Markdown and HTML both work, and links open in a new tab. The file
 is never committed, and a deploy never touches it.
 
-The banner is on the web pages only. Programs that download the files
+The banner is on the landing page only. Programs that download the files
 don't see it.
 
 ## Run it locally
@@ -96,6 +96,7 @@ tests/banner.sh
 | `db/init/` | Database and schema, run on an empty database volume |
 | `db/seed/` | Local development data |
 | `deploy/` | Production compose file for azure193 ([docs/agents/deploy.md](docs/agents/deploy.md)) |
+| `ACKNOWLEDGMENTS.md` | Credits, linked from the page footer |
 | `docs/agents/` | How it's built and why; start with [index.md](docs/agents/index.md) |
 
 ## Configuration

@@ -42,8 +42,8 @@ $tleSatellites = is_array($bareLines) ? intdiv(count($bareLines), 3) : null;
 $files = [
     ['TLE', '/gpdata/AMSAT-GeneralPerturbations.tle', 'Two-line elements (name, line 1, line 2) with no header text. Works with nearly every tracking program.'],
     ['JSON', '/gpdata/AMSAT-GeneralPerturbations.json', 'A JSON list, one record per satellite: its AMSAT name, the CCSDS OMM mean elements and TLE parameters, plus period, apogee, perigee and country.'],
-    ['XML', '/gpdata/AMSAT-GeneralPerturbations.xml', 'The same elements as XML, one segment per satellite, using the CCSDS OMM element names.'],
     ['KVN', '/gpdata/AMSAT-GeneralPerturbations.kvn', 'The same elements as CCSDS OMM keyword = value text, one block per satellite.'],
+    ['XML', '/gpdata/AMSAT-GeneralPerturbations.xml', 'The same elements as XML, one segment per satellite, using the CCSDS OMM element names.'],
     // SatPC32 takes ?GROUP on the end of the address as "this is XML".
     ['XML for SatPC32', '/gpdata/AMSAT-SatPC32.xml?GROUP', 'A complete CCSDS OMM per satellite, one per line, the layout SatPC32 reads. In SatPC32, enter the address with ?GROUP on the end, so it reads the file as XML.'],
 ];
@@ -53,14 +53,17 @@ $oldFiles = [
     '/tle/current/nasabare.txt' => 'AMSAT-GeneralPerturbations.tle',
     '/tle/current/dailytle.txt' => 'AMSAT-GeneralPerturbations.tle',
     '/gpdata/current/daily-bulletin.json' => 'AMSAT-GeneralPerturbations.json',
-    '/gpdata/current/daily-bulletin.xml' => 'AMSAT-GeneralPerturbations.xml',
     '/gpdata/current/daily-bulletin.kvn' => 'AMSAT-GeneralPerturbations.kvn',
+    '/gpdata/current/daily-bulletin.xml' => 'AMSAT-GeneralPerturbations.xml',
     '/gpdata/current/daily-bulletinPC32.xml' => 'AMSAT-SatPC32.xml',
 ];
 // "Current" while the bulletins are younger than one 12-hour publish
 // interval plus 15 minutes, so a normal run never turns it red.
 $currentFor = 12 * 3600 + 15 * 60;
 $isCurrent = $published !== null && time() - $published < $currentFor;
+// Set by the deploy; the footer shows them when both are there.
+$commit = gpdata_env('APP_COMMIT_SHA', '');
+$deployed = strtotime(gpdata_env('APP_DEPLOYED_AT', ''));
 $h = fn(string $s): string => htmlspecialchars($s, ENT_QUOTES);
 ?>
 <!DOCTYPE html>
@@ -68,7 +71,7 @@ $h = fn(string $s): string => htmlspecialchars($s, ENT_QUOTES);
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="AMSAT orbital elements for amateur satellites, in TLE and CCSDS OMM formats, updated twice a day.">
+<meta name="description" content="AMSAT orbital elements for amateur satellites in multiple formats, updated twice a day.">
 <link rel="shortcut icon" href="icon.png" type="image/x-icon">
 <title>AMSAT Orbital Elements</title>
 <style>
@@ -92,6 +95,7 @@ header .wrap, main { max-width: 920px; margin: 0 auto; }
 header h1 { margin: 0 0 .35rem; font-size: 1.9rem; }
 header p { margin: 0; color: #c9d6ea; max-width: 46rem; }
 main { padding: 1.5rem 1.25rem 3rem; }
+p, li, code { overflow-wrap: anywhere; }
 section {
   background: var(--card); border: 1px solid var(--line); border-radius: 10px;
   padding: 1.25rem 1.5rem; margin: 0 0 1.25rem;
@@ -127,7 +131,40 @@ td code { white-space: nowrap; }
 .badge.stale { background: #c62828; }
 iframe.banner { display: block; border: 0; width: 100%; height: 0; margin: 0 0 1.25rem; }
 footer { color: var(--muted); font-size: .9rem; text-align: center; }
-@media (max-width: 640px) { .what { display: none; } td code { white-space: normal; word-break: break-all; } }
+footer .support {
+  display: inline-block; padding: .5rem 1rem; border-radius: 4px;
+  background: #0b5cad; color: #fff; text-decoration: none; font-size: 1rem;
+}
+footer .small { font-size: .8rem; }
+footer .small a { color: inherit; display: inline-block; padding: .3rem 0; }
+
+/* Phones: the file table becomes one block per file, the status boxes
+   become rows, and links and buttons are big enough to tap. */
+@media (max-width: 640px) {
+  header { padding: 1.5rem 1rem 1.25rem; }
+  header h1 { font-size: 1.5rem; line-height: 1.25; }
+  main { padding: 1rem .75rem 2rem; }
+  section { padding: 1rem; margin-bottom: 1rem; }
+  .latest .status { gap: .5rem; }
+  .latest .status > div {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline;
+    gap: 0 .75rem; padding: .6rem .75rem; text-align: left;
+  }
+  .status .value { font-size: 1rem; }
+  .badge { margin-bottom: 1rem; }
+  table, tbody, tr, td { display: block; }
+  tr:first-child { display: none; } /* the column headings */
+  tr { border-top: 1px solid var(--line); padding: .75rem 0; }
+  tr:nth-child(2) { border-top: none; padding-top: 0; }
+  td { border: none; padding: 0; }
+  td:first-child { font-weight: 600; }
+  td a { display: block; padding: .5rem 0; }
+  td code { white-space: normal; }
+  summary { padding: .5rem 0; }
+  details ul { padding-left: 1.1rem; }
+  details li { margin: .5rem 0; }
+  .button { display: block; text-align: center; padding: .75rem 1rem; }
+}
 </style>
 </head>
 <body>
@@ -135,13 +172,13 @@ footer { color: var(--muted); font-size: .9rem; text-align: center; }
   <div class="wrap">
     <h1>AMSAT Orbital Elements</h1>
     <p>Orbital elements for amateur radio satellites, published twice a day by AMSAT's Orbital
-    Analysis team in TLE and CCSDS OMM formats, for tracking programs, rotator controllers and
-    pass predictions.</p>
+    Elements team. Multiple formats are made available for tracking programs, rotator controllers
+    and pass predictions.</p>
   </div>
 </header>
 <main>
 
-<?= gpdata_banner_embed('auto') ?>
+<?= gpdata_banner_embed() ?>
 <section class="latest" aria-label="Data status">
 <?php if ($isCurrent): ?>
   <p class="badge ok">GP Data Current</p>
@@ -177,7 +214,7 @@ footer { color: var(--muted); font-size: .9rem; text-align: center; }
 <?php endforeach; ?>
   </table>
   <details>
-    <summary>Older addresses (deprecated)</summary>
+    <summary>Legacy file names (deprecated)</summary>
     <p>These still work, but will be removed in the future. Please move to the new names. The
     contents are the same, except that the new TLE file leaves out the header text of
     <code>daily-bulletin.txt</code>.</p>
@@ -187,11 +224,10 @@ footer { color: var(--muted); font-size: .9rem; text-align: center; }
 <?php endforeach; ?>
     </ul>
   </details>
-  <p>The addresses in the table stay the same; only the contents change. The JSON, XML and KVN
-  files list every active satellite. The TLE format has room for five-digit catalog numbers only, so the TLE files
+  <p>The JSON, KVN, and XML files list every active satellite. The TLE format has room for five-digit catalog numbers only, so the TLE files
   list satellites numbered up to 69999. The five-digit catalog ran out there in July 2026
   (70000&ndash;99999 is kept for temporary and analyst objects), and newer objects are numbered
-  100000 and up, so they appear in the JSON, XML and KVN files only.</p>
+  100000 and up, so they appear in the JSON, KVN, and XML files only.</p>
   <p>You can also browse the satellite list and download elements for single satellites.</p>
   <a target="_blank" rel="noopener" class="button" href="<?= $h($siteUrl) ?>/database.php">Browse the satellite list</a>
 </section>
@@ -207,21 +243,27 @@ footer { color: var(--muted); font-size: .9rem; text-align: center; }
   <p>Each retrieval takes the element sets Space-Track has published for these satellites in the past
   day. A satellite with nothing new keeps its previous elements, so check the epoch to see how
   current a set is.</p>
-  <p>For more on the formats, see AMSAT's
-  <a target="_blank" rel="noopener" href="https://www.amsat.org/keplerian-elements-formats/">Keplerian elements formats</a> page.</p>
 </section>
 
 <section id="more">
   <h2>More</h2>
+  <p>For more on the formats, see AMSAT's
+  <a target="_blank" rel="noopener" href="https://www.amsat.org/keplerian-elements-formats/">Keplerian elements formats</a> page.</p>
   <p>The code that builds these files is open source at
-  <a target="_blank" rel="noopener" href="https://github.com/AMSAT-NA/gpdata">github.com/AMSAT-NA/gpdata</a>. Report problems or
+  <a target="_blank" rel="noopener" href="https://github.com/AMSAT-NA/gpdata">https://github.com/AMSAT-NA/gpdata</a>. Report problems or
   suggest a satellite there, or via other AMSAT channels.</p>
   <p>Machine-readable status, including when each job last ran:
   <a target="_blank" rel="noopener" href="<?= $h($siteUrl) ?>/health.php"><code>/health.php</code></a>.</p>
 </section>
 
+<!-- Same footer as satellite-status and satellite-pass-predictions. -->
 <footer>
-  <p><a target="_blank" rel="noopener" href="https://www.amsat.org">AMSAT</a> &middot; The Radio Amateur Satellite Corporation</p>
+  <p>&copy; Radio Amateur Satellite Corporation (AMSAT)</p>
+  <p><a class="support" target="_blank" rel="noopener" href="https://www.amsat.org/donations/amsat-general-fund-donations/">Support AMSAT</a></p>
+  <p>Questions? E-mail support at: webmaster@amsat.org</p>
+  <p class="small"><?php if ($commit !== '' && $deployed !== false): ?>Last updated <?= gmdate('m/d/Y H:i', $deployed) ?> UTC (commit <?= $h(substr($commit, 0, 7)) ?>) &middot; <?php endif; ?><a target="_blank" rel="noopener" href="https://github.com/AMSAT-NA/gpdata/blob/main/ACKNOWLEDGMENTS.md">Acknowledgments</a> &middot;
+  <a target="_blank" rel="noopener" href="/health.php">Status</a> &middot;
+  <a target="_blank" rel="noopener" href="https://github.com/AMSAT-NA/gpdata/commits/main">Changelog</a></p>
 </footer>
 </main>
 </body>
