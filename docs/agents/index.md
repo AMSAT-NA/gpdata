@@ -2,8 +2,9 @@
 
 Decisions about how gpdata is built, tested and deployed, and why. Where
 this folder says nothing, follow `docs/agents/` in
-[AMSAT-NA/amsat-it-infra](https://github.com/AMSAT-NA/amsat-it-infra/tree/main/docs/agents)
-(conventions, repository security, image updates).
+the AMSAT IT Internal repo (conventions, repository security, image
+updates). That repo is private and this one is public: call it that, with
+no name or link (Matt, 2026-12-22).
 
 **Every pull request has an issue.** Open (or find) the issue first and
 link it from the PR body (`Closes #N`, or `Part of #N` when the PR doesn't

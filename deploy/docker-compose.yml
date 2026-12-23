@@ -1,8 +1,8 @@
 # Production stack on azure193, shipped to /opt/services/gpdata/ by
 # .github/workflows/deploy.yml together with .env (generated from the
 # repository's secrets) and db/init/. Traefik serves orbdata.amsat.org from
-# the labels below; nothing for gpdata lives in amsat-it-infra except the
-# DNS record.
+# the labels below; nothing for gpdata lives in the AMSAT IT Internal
+# repo except the DNS record.
 #
 # The local docker-compose.yml differs on purpose: it builds the image,
 # publishes port 8080 and loads db/seed/. Here the database starts empty
@@ -49,8 +49,8 @@ services:
       - ./db/init/01-schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
     # TCP to 127.0.0.1 as the app user, not healthcheck.sh: with
     # MYSQL_HOST=db in .env the client connects to db over TCP, where the
-    # healthcheck user (localhost only) is refused (amsat-it-infra
-    # GOTCHAS.md). The local docker-compose.yml uses the same check.
+    # healthcheck user (localhost only) is refused (AMSAT IT
+    # Internal repo, GOTCHAS.md). The local docker-compose.yml uses the same check.
     healthcheck:
       test: ["CMD", "mariadb", "-h", "127.0.0.1", "-u", "${MYSQL_USER}", "-p${MYSQL_PASSWORD}", "--silent", "-e", "SELECT 1;"]
       interval: 5s

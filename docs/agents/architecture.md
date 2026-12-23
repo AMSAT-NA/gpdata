@@ -144,7 +144,7 @@ not be served, login enforcement, an admin round trip) and
 
 ## Repository security
 
-Per amsat-it-infra `REPO-SECURITY.md`: `dependabot.yml` (docker,
+Per `REPO-SECURITY.md` in the AMSAT IT Internal repo: `dependabot.yml` (docker,
 docker-compose, github-actions, pip), CodeQL for `actions` and `python`
 (PHP isn't supported), SHA-pinned actions, digest-pinned images. The
 admin settings (Dependabot alerts and security updates, secret scanning,

@@ -2,8 +2,8 @@
 
 gpdata runs on azure193 behind Traefik at **https://orbdata.amsat.org**,
 in `/opt/services/gpdata/`. Same pattern as satellite-pass-predictions and
-satellite-status: this repo owns its CD; amsat-it-infra owns only the DNS
-record (`orbdata` CNAME to azure193, proxied, in
+satellite-status: this repo owns its CD; the AMSAT IT Internal repo owns only
+the DNS record (`orbdata` CNAME to azure193, proxied, in
 `terraform/resources/servers/azure193/dns.tf`).
 
 ## What the workflow does
@@ -29,14 +29,14 @@ record (`orbdata` CNAME to azure193, proxied, in
 
 The ACR push logs in over OIDC as `amsat-github-acr-push`, which must
 have a federated credential for this repo with the subject
-`repo:AMSAT-NA@95930023/gpdata@1497783712:ref:refs/heads/main` (amsat-it-infra
-`docs/runbooks/add-oidc-repo.md`). Without it *Push to ACR* fails with
+`repo:AMSAT-NA@95930023/gpdata@1497783712:ref:refs/heads/main` (AMSAT IT
+Internal repo, `docs/runbooks/add-oidc-repo.md`). Without it *Push to ACR* fails with
 `AADSTS700213`, as the first deploy did on 2026-12-19.
 
 ## Variables and secrets
 
 The `.env` follows the AMSAT convention modelled on satellite-status
-(amsat-it-infra `docs/agents/CONVENTIONS.md`, "App .env and MariaDB"):
+(AMSAT IT Internal repo, `docs/agents/CONVENTIONS.md`, "App .env and MariaDB"):
 non-secret names in repository variables, passwords in secrets, root
 password random, `MARIADB_AUTO_UPGRADE=1`, `APP_COMMIT_SHA` and
 `APP_DEPLOYED_AT` from the run.
@@ -93,7 +93,7 @@ re-running the deploy.
 The bulletins live inside the web container and are rebuilt at every
 start, so losing the container loses nothing. The database is the only
 state, and **it is not backed up yet** (no backups exist on azure193; see
-`docs/backups.md` in amsat-it-infra). Until there is a backup job, take a
+`docs/backups.md` in the AMSAT IT Internal repo). Until there is a backup job, take a
 dump before anything risky:
 
 ```
