@@ -25,6 +25,7 @@ Jobs (`docker/crontab`, UTC):
 |---|---|---|
 | 11:46, 23:46 | `docker/bin/run-gpupdate.sh` | Runs `jobs/gpupdate.py`: asks Space-Track for element sets created in the last day for every satellite with an object number; updates its `satellites` row and appends to `sat_tle.sat_<objnum>` (created on first use). On success, records the time in `/var/lib/gpdata/gpupdate.json` |
 | Straight after each update, and at container start | `docker/bin/generate-bulletins.sh` | Runs `Bulletin.py` for each format and `bulletinPC32.py` for SatPC32's XML, moving each file into place only if it succeeded |
+| 00:20, 06:20, 12:20, 18:20, and at container start | `jobs/traffic.py` | Adds yesterday's download counts from Cloudflare to `/var/lib/gpdata/traffic.json` ([Download counts](#download-counts)). Not in `health.php`: a stale chart shouldn't page anyone |
 
 `web/health.php` reports how old the last successful update and the
 bulletins are, for Uptime Kuma: [monitoring.md](monitoring.md).
@@ -99,6 +100,37 @@ and look the same on all three; keep the colours in
   database outage.
 - `lib/Parsedown.php` is the vendored renderer, the same version as in the
   other two. It needs `mbstring`, which the Dockerfile installs.
+
+## Download counts
+
+The landing page's "Moving from the old addresses" section shows the AMSAT
+Board and the community how far users have moved from the legacy
+www.amsat.org addresses (Matt, 2026-12-23). `jobs/traffic.py` saves daily
+totals, `lib/traffic.php` draws the last 90 days from them.
+
+- **Source:** Cloudflare's GraphQL Analytics API
+  (`httpRequestsAdaptiveGroups`), since both hostnames are proxied in the
+  amsat.org zone. Every plan has at least 31 days of it, 30 days per
+  query, 300 queries per 5 minutes. It is sampled, so the page calls the
+  counts approximate and rounds them. One query per day of data: 30 on the
+  first run, then 2.
+- **Legacy** is the current elements on `www.amsat.org`: `/tle/current/`,
+  `/tle/dailytle.txt`, `/tle/daily-bulletin.txt` and
+  `/amsat/ftp/keps/current/`. `/tle/historical/` is left out: it has no
+  copy here, so nobody can move away from it.
+- **New** is everything under `/gpdata/` and `/tle/` on
+  `orbdata.amsat.org`, including the deprecated names. The landing page
+  and `health.php` (polled by Uptime Kuma) aren't downloads.
+- Only answers with status 200, 206 or 304 count. Redirects would count
+  the same client twice.
+- **Only daily totals** are requested, stored and shown. Don't add
+  anything about clients (addresses, user agents, countries).
+- **`traffic.json` is the only copy** of days older than Cloudflare's 31.
+  The job never overwrites a file it can't read; repair it or move it away
+  by hand. Changing what is counted only changes the days counted from
+  then on.
+- The page never calls Cloudflare, so visitors can't use up the token's
+  quota, and the token isn't in anything the web server sends.
 
 ## Configuration
 

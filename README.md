@@ -60,6 +60,14 @@ is never committed, and a deploy never touches it.
 The banner is on the landing page only. Programs that download the files
 don't see it.
 
+## Download counts
+
+The landing page shows how many downloads still use the old www.amsat.org
+addresses and how many have moved here. `jobs/traffic.py` asks Cloudflare
+for the daily totals every six hours. It needs a read-only Cloudflare API
+token; without one the page leaves the section out. What is counted:
+[docs/agents/architecture.md](docs/agents/architecture.md#download-counts).
+
 ## Run it locally
 
 Needs Docker.
@@ -78,6 +86,8 @@ Run the tests against the running stack:
 ```
 tests/smoke.sh
 tests/banner.sh
+tests/traffic.sh
+python3 tests/test_traffic.py   # doesn't need the stack
 ```
 
 ## Layout
@@ -87,7 +97,8 @@ tests/banner.sh
 | `web/` | The PHP site (Apache document root): `index.php` (landing page: source, schedule, files), `database.php` (satellite list), `health.php` |
 | `lib/bootstrap.php` | Configuration, database connection and login checks shared by every page (outside the web root) |
 | `lib/banner.php`, `web/banner.php`, `content/` | The [site banner](#site-banner) |
-| `jobs/` | `gpupdate.py` (new elements from Space-Track), `Bulletin.py` (bulletins: `--format tle\|json\|xml\|kvn`), `bulletinPC32.py` (SatPC32 XML) |
+| `lib/traffic.php` | The landing page's [download counts](#download-counts) |
+| `jobs/` | `gpupdate.py` (new elements from Space-Track), `Bulletin.py` (bulletins: `--format tle\|json\|xml\|kvn`), `bulletinPC32.py` (SatPC32 XML), `traffic.py` (download counts from Cloudflare) |
 | `docker/` | Entrypoint, schedule (`crontab`) and job scripts (`bin/`) for the web container |
 | `db/init/` | Database and schema, run on an empty database volume |
 | `db/seed/` | Local development data |

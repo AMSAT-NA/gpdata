@@ -24,6 +24,8 @@ jobs:
           for f in web/*.php lib/*.php; do php -l "$f" >/dev/null || exit 1; done
       - name: Python syntax
         run: python3 -m py_compile jobs/*.py
+      - name: Download count job
+        run: python3 tests/test_traffic.py
       - name: Shell scripts
         run: shellcheck docker/docker-entrypoint.sh docker/bin/*.sh db/init/*.sh tests/*.sh
 
@@ -46,6 +48,8 @@ jobs:
         run: tests/smoke.sh
       - name: Site banner
         run: tests/banner.sh
+      - name: Download chart
+        run: tests/traffic.sh
       # CI has no Space-Track login, so gpupdate.py can't run here. Check
       # that the jobs' user can write the spacetrack cache (it couldn't on
       # the first azure193 deploy: www-data's home isn't writable).

@@ -7,6 +7,7 @@
  */
 require_once __DIR__ . '/../lib/bootstrap.php';
 require_once __DIR__ . '/../lib/banner.php';
+require_once __DIR__ . '/../lib/traffic.php';
 
 header('Cache-Control: max-age=300');
 
@@ -78,11 +79,13 @@ $h = fn(string $s): string => htmlspecialchars($s, ENT_QUOTES);
 :root {
   --bg: #f6f7f9; --card: #ffffff; --text: #1d2330; --muted: #5b6475;
   --line: #dfe3ea; --accent: #0b5cad; --code: #eef1f6;
+  --new: #257de0; --old: #f47230;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #11151c; --card: #1a2029; --text: #e6e9ef; --muted: #9aa3b2;
     --line: #2c3440; --accent: #6db3ff; --code: #232b36;
+    --new: #338ced; --old: #e76624;
   }
 }
 * { box-sizing: border-box; }
@@ -129,6 +132,39 @@ td code { white-space: nowrap; }
 }
 .badge.ok { background: #1e7d32; }
 .badge.stale { background: #c62828; }
+.note { color: var(--muted); font-size: .9rem; }
+.chart { margin: 1.25rem 0 .75rem; }
+.chart-title { font-weight: 600; margin-top: 1rem; }
+.legend { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin: .25rem 0 1rem; color: var(--muted); font-size: .9rem; }
+.legend i { display: inline-block; width: .75rem; height: .75rem; border-radius: 3px; margin-right: .4rem; }
+i.orbdata { background: var(--new); }
+i.legacy { background: var(--old); }
+.plot { position: relative; display: flex; gap: .5rem; }
+.axis {
+  display: flex; flex-direction: column; justify-content: space-between; text-align: right;
+  margin: -.6rem 0; color: var(--muted); font-size: .8rem; line-height: 1.2rem; font-variant-numeric: tabular-nums;
+}
+.bars {
+  flex: 1; min-width: 0; display: flex; height: 200px; border-bottom: 1px solid var(--muted);
+  background: linear-gradient(var(--line), var(--line)) 0 0 / 100% 1px no-repeat,
+              linear-gradient(var(--line), var(--line)) 0 50% / 100% 1px no-repeat;
+}
+.day { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding: 0 1px; }
+.dense .day { padding: 0 .5px; }
+.day i { width: 100%; max-width: 24px; flex: none; min-height: 1px; }
+.day i:first-child { border-radius: 4px 4px 0 0; }
+.day .legacy + .orbdata { border-top: 2px solid var(--card); min-height: 3px; }
+.dense .day i:first-child { border-radius: 1px 1px 0 0; }
+.day.on i { filter: brightness(1.2); }
+.tip {
+  position: absolute; top: 0; pointer-events: none; white-space: nowrap; padding: .4rem .7rem; font-size: .85rem;
+  background: var(--card); border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 2px 8px rgba(0, 0, 0, .2);
+}
+.dates { display: flex; justify-content: space-between; margin: .3rem 0 0 3rem; color: var(--muted); font-size: .8rem; }
+.scroll { max-height: 20rem; overflow: auto; }
+.numbers { font-variant-numeric: tabular-nums; }
+.numbers td { white-space: nowrap; }
+#migration .status { margin-top: .5rem; }
 iframe.banner { display: block; border: 0; width: 100%; height: 0; margin: 0 0 1.25rem; }
 footer { color: var(--muted); font-size: .9rem; text-align: center; }
 footer .support {
@@ -164,6 +200,11 @@ footer .small a { color: inherit; display: inline-block; padding: .3rem 0; }
   details ul { padding-left: 1.1rem; }
   details li { margin: .5rem 0; }
   .button { display: block; text-align: center; padding: .75rem 1rem; }
+  /* The numbers by day stay a table. */
+  .numbers { display: table; }
+  .numbers tbody { display: table-row-group; }
+  .numbers tr, .numbers tr:first-child { display: table-row; }
+  .numbers td { display: table-cell; padding: .4rem .5rem; border-top: 1px solid var(--line); }
 }
 </style>
 </head>
@@ -232,6 +273,7 @@ footer .small a { color: inherit; display: inline-block; padding: .3rem 0; }
   <a target="_blank" rel="noopener" class="button" href="<?= $h($siteUrl) ?>/database.php">Browse the satellite list</a>
 </section>
 
+<?= gpdata_traffic_section("$stateDir/traffic.json") ?>
 <section id="source">
   <h2>Where the data comes from</h2>
   <p>The elements are General Perturbations (GP) element sets produced by the U.S. Space Force's

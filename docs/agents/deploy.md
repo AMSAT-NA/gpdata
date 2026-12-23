@@ -55,14 +55,16 @@ are already organization variables need nothing.
 | `MYSQL_HISTORY_DATABASE` | variable | `sat_tle` (must match: the dump says `USE sat_tle`) |
 | `GPDATA_SCHEDULER` | variable, optional | `off` stops the twice-daily jobs; default `on` |
 | `HEALTH_STALE_AFTER_MINUTES` | not set | `health.php` default 780 is right for the 12-hour schedule; set it in `.env.example` and the deploy only if the schedule changes |
+| `CLOUDFLARE_ZONE_ID` | variable, optional | Zone ID of amsat.org (Cloudflare, the zone's *Overview* page), for the landing page's download counts |
+| `CLOUDFLARE_ANALYTICS_TOKEN` | secret, optional | Cloudflare API token with one permission, *Zone > Analytics > Read*, on the amsat.org zone only. Don't reuse a token that can change anything |
 | `HOST_DEPLOY_KEY` | secret | Private key of `github-deploy` (as in satellite-pass-predictions) |
 | `AZURE_ACR_CLIENT_SECRET` | secret | ACR pull on the server (as in satellite-pass-predictions) |
 | `MYSQL_PASSWORD` | secret | New password for the app user, which owns both databases |
 | `SPACETRACK_USERNAME`, `SPACETRACK_PASSWORD` | secret | Space-Track login for `gpupdate.py` |
 | `DISCORD_WEBHOOK_URL` | secret (org), Actions **and** Dependabot | Deploy and auto-merge posts; optional |
 
-The deploy stops before touching the server if any of these but
-`GPDATA_SCHEDULER` is empty. Compose reads `.env` values literally:
+The deploy stops before touching the server if any of these but the
+optional ones is empty. Compose reads `.env` values literally:
 values must not contain quotes, spaces or newlines.
 
 There is no root password secret: MariaDB gives root a random password
@@ -87,12 +89,13 @@ re-running the deploy.
 | `/opt/services/gpdata/docker-compose.yml`, `.env`, `db/init/` | Written by every deploy |
 | `/opt/services/gpdata/data/log/signin.log` | Admin sign-ins, kept across deploys (fail2ban can read it) |
 | `/opt/services/gpdata/data/state/gpupdate.json` | When the Space-Track update last succeeded, for `health.php`; kept across deploys |
+| `/opt/services/gpdata/data/state/traffic.json` | Daily download counts for the landing page; the only copy of days older than 31, kept across deploys |
 | `/opt/services/gpdata/content/banner.md` | The [site banner](../../README.md#site-banner), if there is one. Edited by hand, never touched by a deploy |
 | volume `gpdata_db-data` | Both databases (`gpdata`, `sat_tle`) |
 
 The bulletins live inside the web container and are rebuilt at every
-start, so losing the container loses nothing. The database is the only
-state, and **it is not backed up yet** (no backups exist on azure193; see
+start, so losing the container loses nothing. Apart from
+`traffic.json`, the database is the only state, and **it is not backed up yet** (no backups exist on azure193; see
 `docs/backups.md` in the AMSAT IT Internal repo). Until there is a backup job, take a
 dump before anything risky:
 

@@ -22,6 +22,9 @@ services:
       # call Space-Track.
       SPACETRACK_USERNAME: ${SPACETRACK_USERNAME:-}
       SPACETRACK_PASSWORD: ${SPACETRACK_PASSWORD:-}
+      # Leave empty locally: the landing page then has no download chart.
+      CLOUDFLARE_ANALYTICS_TOKEN: ${CLOUDFLARE_ANALYTICS_TOKEN:-}
+      CLOUDFLARE_ZONE_ID: ${CLOUDFLARE_ZONE_ID:-}
       # Plain http locally: a Secure cookie would never come back.
       COOKIE_SECURE: "false"
     # Create content/banner.md to try the site banner (gitignored).
