@@ -49,3 +49,7 @@ CHANGE LOG:
     - AMSAT-SatPC32.xml can be fetched over plain HTTP, because SatPC32
       can't use HTTPS. Everything else still redirects to HTTPS.
       (Issue #30, PR #31)
+
+TBD:
+    - Landing page: a chart of how many downloads have moved from the old
+      www.amsat.org addresses to orbdata.amsat.org. (Issue #32, PR #33)
