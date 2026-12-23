@@ -9,7 +9,7 @@ and published twice a day:
 | JSON | `/gpdata/AMSAT-GeneralPerturbations.json` | A list with one record per satellite, using the field names of Space-Track's GP data, plus the AMSAT name. Includes period, apogee, perigee and country. |
 | KVN | `/gpdata/AMSAT-GeneralPerturbations.kvn` | Keyword = value text, one block per satellite. Uses CCSDS OMM keywords, but leaves out some fields a complete OMM requires. |
 | XML | `/gpdata/AMSAT-GeneralPerturbations.xml` | One segment per satellite. Uses CCSDS OMM element names, but leaves out some fields a complete OMM requires. |
-| XML for SatPC32 | `/gpdata/AMSAT-SatPC32.xml?GROUP` | One CCSDS OMM per satellite with the full metadata, in the line layout SatPC32 reads. In SatPC32, enter the address with `?GROUP` on the end, so it reads the file as XML. |
+| XML for SatPC32 | `/gpdata/AMSAT-SatPC32.xml?GROUP` | One CCSDS OMM per satellite with the full metadata, in the line layout SatPC32 reads. In SatPC32, enter the address with `http://` (it can't use https) and `?GROUP` on the end, so it reads the file as XML. |
 
 The older addresses (`/gpdata/current/daily-bulletin.*`,
 `/gpdata/current/daily-bulletinPC32.xml`, `/tle/current/nasabare.txt`,

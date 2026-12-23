@@ -45,7 +45,7 @@ $files = [
     ['KVN', '/gpdata/AMSAT-GeneralPerturbations.kvn', 'Keyword = value text, one block per satellite. Uses CCSDS OMM keywords, but leaves out some fields a complete OMM requires.'],
     ['XML', '/gpdata/AMSAT-GeneralPerturbations.xml', 'One segment per satellite. Uses CCSDS OMM element names, but leaves out some fields a complete OMM requires.'],
     // SatPC32 takes ?GROUP on the end of the address as "this is XML".
-    ['XML for SatPC32', '/gpdata/AMSAT-SatPC32.xml?GROUP', 'One CCSDS OMM per satellite with the full metadata, in the line layout SatPC32 reads. In SatPC32, enter the address with ?GROUP on the end, so it reads the file as XML.'],
+    ['XML for SatPC32', '/gpdata/AMSAT-SatPC32.xml?GROUP', 'One CCSDS OMM per satellite with the full metadata, in the line layout SatPC32 reads. In SatPC32, enter the address with http:// (it can\'t use https) and ?GROUP on the end, so it reads the file as XML.'],
 ];
 // Deprecated addresses, still published => the file that replaces each.
 $oldFiles = [

@@ -44,3 +44,8 @@ CHANGE LOG:
       files, KVN listed before XML, a better layout on phones, and the
       footer the other AMSAT tools use. Added this CHANGELOG and
       ACKNOWLEDGMENTS.md. (Issue #18, Issue #25, PR #26)
+
+2026-12-23:
+    - AMSAT-SatPC32.xml can be fetched over plain HTTP, because SatPC32
+      can't use HTTPS. Everything else still redirects to HTTPS.
+      (Issue #30, PR #31)
