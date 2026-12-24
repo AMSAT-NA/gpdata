@@ -150,7 +150,9 @@ totals, `lib/traffic.php` draws the last 90 days from them.
   others still use the old address. `followed` well below `redirected`
   means programs are failing on the redirect. Subtracting the redirects instead
   doesn't work: a few percent that don't follow, or sampling error, is more
-  than all the direct downloads. `amsat.org` is left out of `redirected`: it
+  than all the direct downloads. The legacy servers also have redirects of
+  their own, about 100 to 200 a day, so the page ignores `redirected` on a
+  day without `followed`, unless it is more than `legacy`. `amsat.org` is left out of `redirected`: it
   redirects to www, which is counted. For another status or mark, change
   `REDIRECTED` or `MARK` in `jobs/traffic.py`. The chart
   has two categories (Matt, 2026-12-24): direct, and via the legacy servers,

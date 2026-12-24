@@ -25,9 +25,15 @@ function gpdata_traffic_days(string $file): array
         }
         $redirected = is_int($n['redirected'] ?? null) ? $n['redirected'] : 0;
         $followed = is_int($n['followed'] ?? null) ? $n['followed'] : 0;
+        // Without a marked client, a few redirects are the legacy servers' own,
+        // such as a directory without its slash: a hundred or so a day.
+        $unmarked = $followed === 0 && $redirected > $n['legacy'];
+        if ($followed === 0 && !$unmarked) {
+            $redirected = 0;
+        }
         $day = ['legacy' => $n['legacy'], 'redirected' => $redirected, 'orbdata' => $n['orbdata'], 'formats' => null];
-        if ($redirected > 0 && $followed === 0) {
-            // The redirects lack their mark, so the redirected clients look
+        if ($unmarked) {
+            // The redirects to orbdata lack their mark, so the redirected clients look
             // like direct ones. Take them off; the formats can't be told.
             $day['orbdata'] = max(0, $n['orbdata'] - $redirected);
         } elseif (is_array($n['files'] ?? null)) {

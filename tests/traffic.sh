@@ -23,10 +23,11 @@ FORMATS='<h3>GP and TLE formats</h3>'
 echo '{"days": {"2026-12-21": {"legacy": 30000, "orbdata": 0}}}' | web sh -c "cat > $FILE"
 has no "$FORMATS" "no format chart without counts by file"
 
-echo '{"days": {"2026-12-21": {"legacy": 30000, "orbdata": 0}, "2026-12-22": {"legacy": 26789, "orbdata": 1500, "files": {
+echo '{"days": {"2026-12-21": {"legacy": 30000, "orbdata": 0}, "2026-12-22": {"legacy": 26789, "redirected": 123, "followed": 0, "orbdata": 1500, "files": {
     "www.amsat.org/tle/current/nasabare.txt": 26789, "orbdata.amsat.org/tle/current/nasabare.txt": 900,
     "orbdata.amsat.org/gpdata/AMSAT-GeneralPerturbations.tle": 300, "orbdata.amsat.org/gpdata/AMSAT-SatPC32.xml": 300}}}}' \
     | web sh -c "cat > $FILE"
+# The 123 are the legacy server's own redirects, not to orbdata: ignored.
 has yes "$SECTION" "chart with counts"
 has yes 'data-tip="2026-12-22|Direct to orbdata.amsat.org: 1,500|Via legacy servers: 26,800|Moved: 5%"' "the day's numbers are on its bar"
 has yes '<summary>Totals for 2026-12-21 to 2026-12-22</summary>' "the table names the chart's period"
