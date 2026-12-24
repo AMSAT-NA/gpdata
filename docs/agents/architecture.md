@@ -39,13 +39,19 @@ clear once downloaded, no `/current/`). Advertise the SatPC32 one with
 `?GROUP` on the end: the server ignores it, SatPC32 takes it as "this is
 XML".
 
-`/gpdata/AMSAT-SatPC32.xml` is also the only address served over plain
-HTTP, because SatPC32 can't use HTTPS (Matt, 2026-12-23). Everything else
-is redirected to HTTPS by Traefik. The exception is the
+`/gpdata/AMSAT-SatPC32.xml` and its older name
+`/gpdata/current/daily-bulletinPC32.xml` are the only addresses served
+over plain HTTP, because SatPC32 can't use HTTPS (Matt, 2026-12-23).
+Everything else is redirected to HTTPS by Traefik. The exception is the
 `gpdata-satpc32-http` router in `deploy/docker-compose.yml`; it works only
 while its priority is above the redirect's (1000, set in the AMSAT IT
 Internal repo's Traefik config) and Cloudflare's *Always Use HTTPS* is
-off for the zone. The deploy checks both the file and the redirect.
+off for the zone. The deploy checks the file and the redirect.
+
+Cloudflare's Browser Integrity Check answers 403 (error 1010) to the names
+some old Windows programs send, such as `Microsoft URL Control`. A rule in
+the Cloudflare dashboard must turn it off for these addresses. To test:
+`curl -A 'Microsoft URL Control - 6.00.8862' <address>`.
 
 The older names are deprecated but still published, because other tools read them. No removal date is set; don't drop one
 without Joe's and Matt's say. `generate-bulletins.sh` writes both names in
@@ -103,13 +109,14 @@ and look the same on all three; keep the colours in
 
 ## Download counts
 
-The landing page's "Moving from the old addresses" section shows the AMSAT
+The landing page's "Moving from legacy locations" section shows the AMSAT
 Board and the community how far users have moved from the legacy
-www.amsat.org addresses (Matt, 2026-12-23). `jobs/traffic.py` saves daily
+locations (Matt, 2026-12-23; call them that, not "old addresses": there
+are several old servers and old file names). `jobs/traffic.py` saves daily
 totals, `lib/traffic.php` draws the last 90 days from them.
 
 - **Source:** Cloudflare's GraphQL Analytics API
-  (`httpRequestsAdaptiveGroups`), since both hostnames are proxied in the
+  (`httpRequestsAdaptiveGroups`), since all the hostnames are proxied in the
   amsat.org zone. Every plan has at least 31 days of it, 30 days per
   query, 300 queries per 5 minutes. It is sampled, so the page calls the
   counts approximate and rounds them. One query per day of data: 30 on the
@@ -117,7 +124,9 @@ totals, `lib/traffic.php` draws the last 90 days from them.
 - **Legacy** is the current elements on `www.amsat.org`: `/tle/current/`,
   `/tle/dailytle.txt`, `/tle/daily-bulletin.txt` and
   `/amsat/ftp/keps/current/`. `/tle/historical/` is left out: it has no
-  copy here, so nobody can move away from it.
+  copy here, so nobody can move away from it. Also `/gpdata/` and `/tle/`
+  on `newark192.amsat.org`, which has been behind Cloudflare only since
+  about 2026-12-24, so earlier days leave it out.
 - **New** is everything under `/gpdata/` and `/tle/` on
   `orbdata.amsat.org`, including the deprecated names. The landing page
   and `health.php` (polled by Uptime Kuma) aren't downloads.

@@ -1,5 +1,5 @@
-"""Counts element-file downloads per day at the legacy www.amsat.org
-addresses and at orbdata.amsat.org, for the chart on the landing page.
+"""Counts element-file downloads per day at the legacy locations
+(www.amsat.org, newark192) and at orbdata.amsat.org, for the chart on the landing page.
 
 Asks Cloudflare's GraphQL Analytics API for each complete UTC day and adds
 the totals to $GPDATA_STATE_DIR/traffic.json, which lib/traffic.php reads.
@@ -29,13 +29,17 @@ RECOUNT_DAYS = 2
 DOWNLOADED = [200, 206, 304]
 
 # The current elements only: /tle/historical/ has no copy on orbdata, so
-# nobody can move away from it.
+# nobody can move away from it. amsat.org without www is only counted if it
+# serves a file itself, not for redirecting to www.
+WWW = ["www.amsat.org", "amsat.org"]
+NEWARK = "newark192.amsat.org"
 LEGACY = {
-    "clientRequestHTTPHost": "www.amsat.org",
     "OR": [
-        {"clientRequestPath_like": "/tle/current/%"},
-        {"clientRequestPath_in": ["/tle/dailytle.txt", "/tle/daily-bulletin.txt"]},
-        {"clientRequestPath_like": "/amsat/ftp/keps/current/%"},
+        {"clientRequestHTTPHost_in": WWW, "clientRequestPath_like": "/tle/current/%"},
+        {"clientRequestHTTPHost_in": WWW, "clientRequestPath_in": ["/tle/dailytle.txt", "/tle/daily-bulletin.txt"]},
+        {"clientRequestHTTPHost_in": WWW, "clientRequestPath_like": "/amsat/ftp/keps/current/%"},
+        {"clientRequestHTTPHost": NEWARK, "clientRequestPath_like": "/gpdata/%"},
+        {"clientRequestHTTPHost": NEWARK, "clientRequestPath_like": "/tle/%"},
     ],
 }
 # Files only: not the landing page, or health.php, which is polled.

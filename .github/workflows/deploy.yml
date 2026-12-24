@@ -177,8 +177,10 @@ jobs:
           # SatPC32 can't use HTTPS: its file must answer over plain HTTP,
           # while the rest of the site still redirects.
           HTTP_URL="http://${SITE_URL#https://}"
-          S=$(curl -s -o /dev/null -w "%{http_code}" "$HTTP_URL/gpdata/AMSAT-SatPC32.xml?GROUP")
-          echo "http /gpdata/AMSAT-SatPC32.xml -> $S"; [ "$S" = "200" ]
+          for P in /gpdata/AMSAT-SatPC32.xml /gpdata/current/daily-bulletinPC32.xml; do
+            S=$(curl -s -o /dev/null -w "%{http_code}" "$HTTP_URL$P?GROUP")
+            echo "http $P -> $S"; [ "$S" = "200" ]
+          done
           S=$(curl -s -o /dev/null -w "%{http_code}" "$HTTP_URL/login.php")
           echo "http /login.php -> $S"; [ "$S" = "301" ]
           # Health answers (200 ok or stale; 503 only if the database is

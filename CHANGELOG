@@ -50,6 +50,10 @@ CHANGE LOG:
       can't use HTTPS. Everything else still redirects to HTTPS.
       (Issue #30, PR #31)
 
+2026-12-24:
+    - The SatPC32 file's older name, daily-bulletinPC32.xml, can be fetched
+      over plain HTTP too. (Issue #34, PR #35)
+
 TBD:
-    - Landing page: a chart of how many downloads have moved from the old
-      www.amsat.org addresses to orbdata.amsat.org. (Issue #32, PR #33)
+    - Landing page: a chart of how many downloads have moved from legacy
+      locations to orbdata.amsat.org. (Issue #32, PR #33)

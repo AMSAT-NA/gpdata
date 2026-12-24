@@ -37,6 +37,7 @@ class TrafficTest(unittest.TestCase):
         days = self.days()
         self.assertEqual((min(days), max(days)), ("2026-11-23", "2026-12-22"))
         self.assertEqual(days["2026-12-22"], {"legacy": 1000, "orbdata": 0})
+        self.assertNotIn("historical", json.dumps(traffic.LEGACY))
         sent = post.call_args.args[1]["variables"]["legacy"]
         self.assertEqual(sent["datetime_geq"], "2026-12-22T00:00:00Z")
         self.assertEqual(sent["datetime_lt"], "2026-12-23T00:00:00Z")

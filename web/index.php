@@ -79,13 +79,13 @@ $h = fn(string $s): string => htmlspecialchars($s, ENT_QUOTES);
 :root {
   --bg: #f6f7f9; --card: #ffffff; --text: #1d2330; --muted: #5b6475;
   --line: #dfe3ea; --accent: #0b5cad; --code: #eef1f6;
-  --new: #257de0; --old: #f47230;
+  --legacy: #8793a8;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #11151c; --card: #1a2029; --text: #e6e9ef; --muted: #9aa3b2;
     --line: #2c3440; --accent: #6db3ff; --code: #232b36;
-    --new: #338ced; --old: #e76624;
+    --legacy: #64718a;
   }
 }
 * { box-sizing: border-box; }
@@ -137,8 +137,8 @@ td code { white-space: nowrap; }
 .chart-title { font-weight: 600; margin-top: 1rem; }
 .legend { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin: .25rem 0 1rem; color: var(--muted); font-size: .9rem; }
 .legend i { display: inline-block; width: .75rem; height: .75rem; border-radius: 3px; margin-right: .4rem; }
-i.orbdata { background: var(--new); }
-i.legacy { background: var(--old); }
+i.orbdata { background: var(--accent); }
+i.legacy { background: var(--legacy); }
 .plot { position: relative; display: flex; gap: .5rem; }
 .axis {
   display: flex; flex-direction: column; justify-content: space-between; text-align: right;
