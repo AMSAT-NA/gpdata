@@ -49,3 +49,7 @@ CHANGE LOG:
     - AMSAT-SatPC32.xml can be fetched over plain HTTP, because SatPC32
       can't use HTTPS. Everything else still redirects to HTTPS.
       (Issue #30, PR #31)
+
+2026-12-24:
+    - The SatPC32 file's older name, daily-bulletinPC32.xml, can be fetched
+      over plain HTTP too. (Issue #34, PR #35)

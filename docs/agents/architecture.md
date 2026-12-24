@@ -38,13 +38,19 @@ clear once downloaded, no `/current/`). Advertise the SatPC32 one with
 `?GROUP` on the end: the server ignores it, SatPC32 takes it as "this is
 XML".
 
-`/gpdata/AMSAT-SatPC32.xml` is also the only address served over plain
-HTTP, because SatPC32 can't use HTTPS (Matt, 2026-12-23). Everything else
-is redirected to HTTPS by Traefik. The exception is the
+`/gpdata/AMSAT-SatPC32.xml` and its older name
+`/gpdata/current/daily-bulletinPC32.xml` are the only addresses served
+over plain HTTP, because SatPC32 can't use HTTPS (Matt, 2026-12-23).
+Everything else is redirected to HTTPS by Traefik. The exception is the
 `gpdata-satpc32-http` router in `deploy/docker-compose.yml`; it works only
 while its priority is above the redirect's (1000, set in the AMSAT IT
 Internal repo's Traefik config) and Cloudflare's *Always Use HTTPS* is
-off for the zone. The deploy checks both the file and the redirect.
+off for the zone. The deploy checks the file and the redirect.
+
+Cloudflare's Browser Integrity Check answers 403 (error 1010) to the names
+some old Windows programs send, such as `Microsoft URL Control`. A rule in
+the Cloudflare dashboard must turn it off for these addresses. To test:
+`curl -A 'Microsoft URL Control - 6.00.8862' <address>`.
 
 The older names are deprecated but still published, because other tools read them. No removal date is set; don't drop one
 without Joe's and Matt's say. `generate-bulletins.sh` writes both names in
