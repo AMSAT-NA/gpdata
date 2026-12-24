@@ -1,7 +1,7 @@
 <?php
 /*
- * The "Moving from legacy locations" section of the landing page:
- * downloads per day at the legacy locations and here.
+ * The "Moving from legacy servers" section of the landing page:
+ * downloads per day at the legacy servers and here.
  * Reads the daily totals jobs/traffic.py saved; never calls Cloudflare.
  */
 
@@ -98,19 +98,19 @@ function gpdata_traffic_section(string $file): string
 
     return <<<HTML
         <section id="migration">
-          <h2>Moving from legacy locations</h2>
-          <p>AMSAT's element files are moving to orbdata.amsat.org, which opened on 2026-12-19, from legacy
-          locations: www.amsat.org and an earlier server, newark192.amsat.org. This shows how far tracking
+          <h2>Moving from legacy servers</h2>
+          <p>AMSAT's element files are moving to orbdata.amsat.org, which opened on 2026-12-19, from the
+          legacy servers, www.amsat.org and newark192.amsat.org. This shows how far tracking
           programs and other users have moved.</p>
           <div class="chart-title">$period</div>
           <div class="status">
             <div><div class="label">Share from orbdata.amsat.org</div><div class="value">$share</div></div>
             <div><div class="label">orbdata.amsat.org, per day</div><div class="value">$newPerDay</div></div>
-            <div><div class="label">Legacy locations, per day</div><div class="value">$oldPerDay</div></div>
+            <div><div class="label">Legacy servers, per day</div><div class="value">$oldPerDay</div></div>
           </div>
           <div class="chart">
             <div class="chart-title">Downloads per day</div>
-            <div class="legend"><span><i class="orbdata"></i>orbdata.amsat.org</span> <span><i class="legacy"></i>Legacy locations</span></div>
+            <div class="legend"><span><i class="orbdata"></i>orbdata.amsat.org</span> <span><i class="legacy"></i>Legacy servers</span></div>
             <div class="plot">
               <div class="axis" aria-hidden="true"><span>$top</span><span>$half</span><span>0</span></div>
               <div class="bars$dense" id="traffic-bars" tabindex="0" role="img" aria-label="Downloads per day from $first to $last. The numbers are in the table below.">$bars</div>
@@ -121,11 +121,12 @@ function gpdata_traffic_section(string $file): string
           <details>
             <summary>Numbers by day</summary>
             <div class="scroll"><table class="numbers">
-              <tr><th>Day (UTC)</th><th>orbdata</th><th>Legacy</th><th>Moved</th></tr>
+              <tr><th>Day (UTC)</th><th>orbdata</th><th>Legacy servers</th><th>Moved</th></tr>
         $rows    </table></div>
           </details>
           <p class="note">Counts are approximate: Cloudflare estimates them from a sample of requests. They
-          cover the current element files only, not the historical archive. Counted through $last (UTC).
+          cover the current element files only, not the historical archive. The chart compares servers, not file
+          names: any file from orbdata.amsat.org counts as moved. Counted through $last (UTC).
           Only daily totals are kept here, nothing about who downloaded.</p>
           <script>
           (function () {
@@ -144,7 +145,7 @@ function gpdata_traffic_section(string $file): string
               tip.textContent = "";
               line(d.date, "strong");
               line(d.new + " orbdata");
-              line(d.old + " legacy");
+              line(d.old + " legacy servers");
               line(d.share + " moved");
               tip.hidden = false;
               var plot = bars.parentNode.getBoundingClientRect(), r = day.getBoundingClientRect();

@@ -62,7 +62,7 @@ don't see it.
 
 ## Download counts
 
-The landing page shows how many downloads still come from legacy locations
+The landing page shows how many downloads still come from legacy servers
 (www.amsat.org and newark192) and how many have moved here. `jobs/traffic.py` asks Cloudflare
 for the daily totals every six hours. It needs a read-only Cloudflare API
 token; without one the page leaves the section out. What is counted:

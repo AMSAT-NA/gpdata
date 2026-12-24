@@ -109,10 +109,11 @@ and look the same on all three; keep the colours in
 
 ## Download counts
 
-The landing page's "Moving from legacy locations" section shows the AMSAT
+The landing page's "Moving from legacy servers" section shows the AMSAT
 Board and the community how far users have moved from the legacy
-locations (Matt, 2026-12-23; call them that, not "old addresses": there
-are several old servers and old file names). `jobs/traffic.py` saves daily
+servers (Matt, 2026-12-23). It compares servers, not file names, so say
+"legacy servers", not "old addresses" or "legacy locations" (Matt,
+2026-12-24). `jobs/traffic.py` saves daily
 totals, `lib/traffic.php` draws the last 90 days from them.
 
 - **Source:** Cloudflare's GraphQL Analytics API

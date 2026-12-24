@@ -1,4 +1,4 @@
-"""Counts element-file downloads per day at the legacy locations
+"""Counts element-file downloads per day at the legacy servers
 (www.amsat.org, newark192) and at orbdata.amsat.org, for the chart on the landing page.
 
 Asks Cloudflare's GraphQL Analytics API for each complete UTC day and adds
