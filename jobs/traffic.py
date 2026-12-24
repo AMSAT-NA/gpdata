@@ -54,7 +54,6 @@ ORBDATA = {
     "OR": [
         {"clientRequestPath_like": "/gpdata/%"},
         {"clientRequestPath_like": "/tle/%"},
-        {"clientRequestPath_like": "/amsat/ftp/keps/current/%"},
     ],
 }
 

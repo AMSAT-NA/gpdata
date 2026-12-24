@@ -125,12 +125,13 @@ totals, `lib/traffic.php` draws the last 90 days from them.
   first run, then 2.
 - **Legacy** is the current elements on `www.amsat.org`: `/tle/current/`,
   `/tle/dailytle.txt`, `/tle/daily-bulletin.txt` and
-  `/amsat/ftp/keps/current/`. `/tle/historical/` is left out: it has no
+  `/amsat/ftp/keps/current/` (an old folder that gets no copy here and will
+  stop working; Matt, 2026-12-24). `/tle/historical/` is left out: it has no
   copy here, so nobody can move away from it. Also `/gpdata/` and `/tle/`
   on `newark192.amsat.org`, which has been behind Cloudflare only since
   about 2026-12-24, so earlier days leave it out.
-- **New** is everything under `/gpdata/`, `/tle/` and
-  `/amsat/ftp/keps/current/` on `orbdata.amsat.org`, including the deprecated names. The landing page
+- **New** is everything under `/gpdata/` and `/tle/` on
+  `orbdata.amsat.org`, including the deprecated names. The landing page
   and `health.php` (polled by Uptime Kuma) aren't downloads.
 - **Formats** (second chart, orbdata only, two lines because stacked bars
   were misread; Matt, 2026-12-24): GP is the
