@@ -55,3 +55,5 @@ CHANGE LOG:
       over plain HTTP too. (Issue #34, PR #35)
     - Landing page: a chart of how many downloads have moved from legacy
       servers to orbdata.amsat.org. (Issue #32, PR #33)
+    - Landing page: the download chart's section is now called Server
+      Statistics, with a shorter text. (Issue #36, PR #37)

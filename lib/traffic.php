@@ -1,6 +1,6 @@
 <?php
 /*
- * The "Moving from legacy servers" section of the landing page:
+ * The "Server Statistics" section of the landing page:
  * downloads per day at the legacy servers and here.
  * Reads the daily totals jobs/traffic.py saved; never calls Cloudflare.
  */
@@ -97,11 +97,10 @@ function gpdata_traffic_section(string $file): string
     $oldPerDay = gpdata_traffic_number($legacy / $n);
 
     return <<<HTML
-        <section id="migration">
-          <h2>Moving from legacy servers</h2>
-          <p>AMSAT's element files are moving to orbdata.amsat.org, which opened on 2026-12-19, from the
-          legacy servers, www.amsat.org and newark192.amsat.org. This shows how far tracking
-          programs and other users have moved.</p>
+        <section id="statistics">
+          <h2>Server Statistics</h2>
+          <p>AMSAT's orbital elements (GP) data have moved from legacy servers, effective 19 December 2026. The
+          data statistics below measure community use of the new server.</p>
           <div class="chart-title">$period</div>
           <div class="status">
             <div><div class="label">Share from orbdata.amsat.org</div><div class="value">$share</div></div>
@@ -124,10 +123,6 @@ function gpdata_traffic_section(string $file): string
               <tr><th>Day (UTC)</th><th>orbdata</th><th>Legacy servers</th><th>Moved</th></tr>
         $rows    </table></div>
           </details>
-          <p class="note">Counts are approximate: Cloudflare estimates them from a sample of requests. They
-          cover the current element files only, not the historical archive. The chart compares servers, not file
-          names: any file from orbdata.amsat.org counts as moved. Counted through $last (UTC).
-          Only daily totals are kept here, nothing about who downloaded.</p>
           <script>
           (function () {
             var bars = document.getElementById("traffic-bars"), tip = document.getElementById("traffic-tip");

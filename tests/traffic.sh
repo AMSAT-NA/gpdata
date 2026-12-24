@@ -15,7 +15,7 @@ has() { # yes|no text label
     elif printf '%s' "$page" | grep -qF "$2"; then got=yes; else got=no; fi
     if [ "$1" = "$got" ]; then echo "ok   $3"; else echo "FAIL $3: expected $1, got $got"; fail=1; fi
 }
-SECTION='<section id="migration">'
+SECTION='<section id="statistics">'
 
 has no "$SECTION" "no chart without counts"
 
@@ -23,7 +23,6 @@ echo '{"days": {"2026-12-21": {"legacy": 30000, "orbdata": 0}, "2026-12-22": {"l
     | web sh -c "cat > $FILE"
 has yes "$SECTION" "chart with counts"
 has yes '<tr><td>2026-12-22</td><td>1,500</td><td>26,800</td><td>5%</td></tr>' "the day's numbers are in the table"
-has yes 'Counted through 2026-12-22' "says how far the counts go"
 S=$(curl -s -o /dev/null -w '%{http_code}' "$B/traffic.json")
 if [ "$S" = 404 ]; then echo "ok   the state file is not served"; else echo "FAIL /traffic.json: $S"; fail=1; fi
 
