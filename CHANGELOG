@@ -57,6 +57,10 @@ CHANGE LOG:
       servers to orbdata.amsat.org. (Issue #32, PR #33)
     - Landing page: the download chart's section is now called Server
       Statistics, with a shorter text. (Issue #36, PR #37)
-    - The TLE files can be fetched over plain HTTP too, so that programs
-      without HTTPS keep working when the legacy addresses redirect here.
-      (Issue #40, PR #41)
+    - Server Statistics: a second chart shows downloads from
+      orbdata.amsat.org in the GP formats and as TLE. Downloads redirected
+      from the legacy servers count as "via legacy servers". (Issue #38, PR #39)
+    - Every current element file of the legacy servers is now on
+      orbdata.amsat.org at the same address, including nasa.all, amsat.pdb
+      and /amsat/ftp/keps/current/, over HTTPS and plain HTTP. (Issue #40,
+      PR #41)

@@ -42,6 +42,17 @@ same /gpdata/AMSAT-GeneralPerturbations.json /gpdata/current/daily-bulletin.json
 same /gpdata/AMSAT-GeneralPerturbations.xml  /gpdata/current/daily-bulletin.xml
 same /gpdata/AMSAT-GeneralPerturbations.kvn  /gpdata/current/daily-bulletin.kvn
 same /gpdata/AMSAT-SatPC32.xml               /gpdata/current/daily-bulletinPC32.xml
+# The legacy servers' addresses: the redirects from them keep the path.
+for f in nasabare.txt dailytle.txt daily-bulletin.txt nasa.all amsat.pdb; do
+    check 200 "$(code "$B/tle/current/$f")" "GET /tle/current/$f"
+    same "/amsat/ftp/keps/current/$f" "/tle/current/$f"
+done
+same /tle/current/nasa.all      /tle/current/daily-bulletin.txt
+same /tle/dailytle.txt          /tle/current/dailytle.txt
+same /tle/daily-bulletin.txt    /tle/current/daily-bulletin.txt
+check "text/plain" "$(curl -s -o /dev/null -w '%{content_type}' "$B/tle/current/nasa.all" | cut -d';' -f1)" "nasa.all is served as text"
+if curl -s "$B/tle/current/amsat.pdb" | head -c 68 | tail -c 8 | grep -q "iTLEpSat"; then
+    echo "ok   amsat.pdb is a Palm database"; else echo "FAIL amsat.pdb"; fail=1; fi
 check "text/plain" "$(curl -s -o /dev/null -w '%{content_type}' "$B/gpdata/AMSAT-GeneralPerturbations.tle" | cut -d';' -f1)" "TLE file is served as text"
 if curl -s "$B/gpdata/current/daily-bulletin.json" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert len(d) > 50, len(d)'; then
     echo "ok   JSON bulletin parses"; else echo "FAIL JSON bulletin"; fail=1; fi

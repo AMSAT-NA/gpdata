@@ -36,11 +36,12 @@ services:
       - "traefik.http.routers.gpdata.rule=Host(`orbdata.amsat.org`)"
       - "traefik.http.routers.gpdata.entrypoints=websecure"
       - "traefik.http.routers.gpdata.tls.certresolver=letsencrypt"
-      # SatPC32 and other old programs can't use HTTPS: its file and the
-      # TLE files, under all their names, are served over plain HTTP too
-      # (docs/agents/architecture.md). Traefik's redirect to HTTPS has
-      # priority 1000, so the exception needs a higher one.
-      - "traefik.http.routers.gpdata-http.rule=Host(`orbdata.amsat.org`) && (Path(`/gpdata/AMSAT-SatPC32.xml`) || Path(`/gpdata/current/daily-bulletinPC32.xml`) || Path(`/gpdata/AMSAT-GeneralPerturbations.tle`) || Path(`/tle/current/nasabare.txt`) || Path(`/tle/current/dailytle.txt`) || Path(`/tle/current/daily-bulletin.txt`))"
+      # SatPC32 and other old programs can't use HTTPS: its file, the TLE
+      # file and every address kept from the legacy servers are served over
+      # plain HTTP too (docs/agents/architecture.md). Files only: pages and
+      # directories still redirect. Traefik's redirect to HTTPS has priority
+      # 1000, so the exception needs a higher one. "$$" is Compose's "$".
+      - "traefik.http.routers.gpdata-http.rule=Host(`orbdata.amsat.org`) && (Path(`/gpdata/AMSAT-SatPC32.xml`) || Path(`/gpdata/AMSAT-GeneralPerturbations.tle`) || PathRegexp(`^/gpdata/current/[A-Za-z0-9-]+[.](json|kvn|xml)$$`) || PathRegexp(`^/(tle|tle/current|amsat/ftp/keps/current)/[a-z-]+[.](txt|all|pdb)$$`))"
       - "traefik.http.routers.gpdata-http.entrypoints=web"
       - "traefik.http.routers.gpdata-http.priority=2000"
       - "traefik.http.services.gpdata.loadbalancer.server.port=80"

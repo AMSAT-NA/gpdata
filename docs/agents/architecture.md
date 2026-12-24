@@ -39,16 +39,23 @@ clear once downloaded, no `/current/`). Advertise the SatPC32 one with
 `?GROUP` on the end: the server ignores it, SatPC32 takes it as "this is
 XML".
 
-Some files are served over plain HTTP as well as HTTPS, because SatPC32
-and other old programs can't use HTTPS (Matt, 2026-12-23):
-`/gpdata/AMSAT-SatPC32.xml`, `/gpdata/AMSAT-GeneralPerturbations.tle`, and
-their older names (`/gpdata/current/daily-bulletinPC32.xml`,
-`/tle/current/nasabare.txt`, `dailytle.txt` and `daily-bulletin.txt`). The
-TLE files are there so that programs sent here from the legacy addresses
-keep working; such a redirect must point to `http://` for a request that
-came over HTTP. Everything else is redirected to HTTPS by Traefik. The
-exception is the `gpdata-http` router in `deploy/docker-compose.yml`,
-which names each path; it works only
+**Legacy addresses.** Every current element file on www.amsat.org and
+newark192.amsat.org is here at the same path, so the legacy servers can
+redirect by changing only the hostname, never the file name (Matt,
+2026-12-24). Besides the older names below, that is `nasa.all` (the same
+as `daily-bulletin.txt`) and `amsat.pdb` (Palm handhelds, `jobs/tle_pdb.py`)
+in `/tle/current/`, `/tle/dailytle.txt`, `/tle/daily-bulletin.txt` and all
+of `/amsat/ftp/keps/current/`: symlinks made in the `Dockerfile`, as on
+www.amsat.org. The archives there (`/tle/historical/`, the rest of
+`/amsat/ftp/keps/`) are not here and must not be redirected.
+
+**Plain HTTP.** SatPC32 and other old programs can't use HTTPS (Matt,
+2026-12-23), so `/gpdata/AMSAT-SatPC32.xml`,
+`/gpdata/AMSAT-GeneralPerturbations.tle` and every legacy address are
+served over plain HTTP as well. A redirect to them must point to `http://`
+for a request that came over HTTP. Everything else is redirected to HTTPS
+by Traefik. The exception is the `gpdata-http` router in
+`deploy/docker-compose.yml`; it works only
 while its priority is above the redirect's (1000, set in the AMSAT IT
 Internal repo's Traefik config) and Cloudflare's *Always Use HTTPS* is
 off for the zone. The deploy checks the files and the redirect.
@@ -137,9 +144,34 @@ totals, `lib/traffic.php` draws the last 90 days from them.
 - **New** is everything under `/gpdata/` and `/tle/` on
   `orbdata.amsat.org`, including the deprecated names. The landing page
   and `health.php` (polled by Uptime Kuma) aren't downloads.
-- Only answers with status 200, 206 or 304 count. Redirects would count
-  the same client twice.
-- **Only daily totals** are requested, stored and shown. Don't add
+- **Formats** (second chart, orbdata only, two lines because stacked bars
+  were misread; Matt, 2026-12-24): GP is the
+  JSON, KVN and XML files, TLE is `.tle` and the `.txt` files. Moving off
+  TLE is a separate change from moving off the legacy servers, so it has
+  its own chart. New file names are `/gpdata/AMSAT-*`. The legacy servers
+  aren't in it: www.amsat.org has TLE files only, and with about 100,000
+  downloads a day it would hide everything else. `traffic.json` has the
+  count of every file on every server (`files`), so other splits can be
+  drawn later. Days counted before this were counted again.
+- **Redirected** (Matt, 2026-12-24): the legacy servers will redirect to
+  orbdata with a 308 or 301 (not decided; both count), and then everything
+  is served by orbdata. Those redirects are counted by the server and file first asked for (`redirected`). The
+  redirects must add `?from=legacy` to the address (orbdata ignores it), so
+  that orbdata's own count can leave those clients out (`orbdata`) and
+  count them apart (`followed`). Only direct downloads count as moved: the
+  others still use the old address. `followed` well below `redirected`
+  means programs are failing on the redirect. Subtracting the redirects instead
+  doesn't work: a few percent that don't follow, or sampling error, is more
+  than all the direct downloads. `amsat.org` is left out of `redirected`: it
+  redirects to www, which is counted. For another status or mark, change
+  `REDIRECTED` or `MARK` in `jobs/traffic.py`. The chart
+  has two categories (Matt, 2026-12-24): direct, and via the legacy servers,
+  which is `redirected` plus what they still serve themselves. The format
+  part mentions redirects only once there are any.
+- Otherwise only answers with status 200, 206 or 304 count.
+- Under each chart is a table of totals for the days it shows, not a list
+  of days (Matt, 2026-12-24); a day's numbers are on its bar.
+- **Only daily totals**, by server and file, are requested, stored and shown. Don't add
   anything about clients (addresses, user agents, countries).
 - **`traffic.json` is the only copy** of days older than Cloudflare's 31.
   The job never overwrites a file it can't read; repair it or move it away

@@ -77,6 +77,18 @@ if [ "$wrote" = yes ]; then
     bare "$WEB/tle/current/daily-bulletin.txt" "$WEB/tle/current/dailytle.txt"
     bare "$WEB/tle/current/daily-bulletin.txt" "$WEB/gpdata/AMSAT-GeneralPerturbations.tle"
 fi
+# amsat.pdb, the same element sets for Palm handhelds, as on www.amsat.org.
+if [ "$wrote" = yes ]; then
+    tmp="$WEB/tle/current/amsat.pdb.tmp.$$"
+    if "$PY" "$JOBS/tle_pdb.py" "$WEB/tle/current/nasabare.txt" > "$tmp"; then
+        mv "$tmp" "$WEB/tle/current/amsat.pdb"
+        echo "generate-bulletins: wrote $WEB/tle/current/amsat.pdb"
+    else
+        rm -f "$tmp"
+        echo "generate-bulletins: could not derive amsat.pdb, kept the previous one" >&2
+        status=1
+    fi
+fi
 write Bulletin.py     json "$WEB/gpdata/current/daily-bulletin.json" "$WEB/gpdata/AMSAT-GeneralPerturbations.json"
 write Bulletin.py     xml  "$WEB/gpdata/current/daily-bulletin.xml" "$WEB/gpdata/AMSAT-GeneralPerturbations.xml"
 write Bulletin.py     kvn  "$WEB/gpdata/current/daily-bulletin.kvn" "$WEB/gpdata/AMSAT-GeneralPerturbations.kvn"

@@ -15,9 +15,17 @@ import traffic  # noqa: E402
 TODAY = date(2026, 12, 23)
 
 
-def answer(legacy, orbdata):
-    groups = lambda n: [{"count": n}] if n else []  # noqa: E731
-    return {"data": {"viewer": {"zones": [{"legacy": groups(legacy), "orbdata": groups(orbdata)}]}},
+NASABARE = "/tle/current/nasabare.txt"
+JSON = "/gpdata/AMSAT-GeneralPerturbations.json"
+
+
+def answer(legacy, orbdata, redirected=0, followed=0):
+    def groups(host, path, n):
+        return [{"count": n, "dimensions": {"clientRequestHTTPHost": host, "clientRequestPath": path}}] if n else []
+    return {"data": {"viewer": {"zones": [{"legacy": groups("www.amsat.org", NASABARE, legacy),
+                                           "redirected": groups("www.amsat.org", NASABARE, redirected),
+                                           "followed": groups("orbdata.amsat.org", NASABARE, followed),
+                                           "orbdata": groups("orbdata.amsat.org", JSON, orbdata)}]}},
             "errors": None}
 
 
@@ -36,7 +44,9 @@ class TrafficTest(unittest.TestCase):
             self.assertEqual(traffic.update(self.path, "t", "z", TODAY), 30)
         days = self.days()
         self.assertEqual((min(days), max(days)), ("2026-11-23", "2026-12-22"))
-        self.assertEqual(days["2026-12-22"], {"legacy": 1000, "orbdata": 0})
+        self.assertEqual(days["2026-12-22"], {"legacy": 1000, "redirected": 0, "followed": 0, "orbdata": 0,
+                                              "files": {"www.amsat.org" + NASABARE: 1000},
+                                              "redirected_files": {}, "followed_files": {}})
         self.assertNotIn("historical", json.dumps(traffic.LEGACY))
         sent = post.call_args.args[1]["variables"]["legacy"]
         self.assertEqual(sent["datetime_geq"], "2026-12-22T00:00:00Z")
@@ -50,7 +60,34 @@ class TrafficTest(unittest.TestCase):
         days = self.days()
         self.assertEqual(len(days), 31)
         self.assertEqual(days["2026-11-23"]["legacy"], 1000)
-        self.assertEqual(days["2026-12-23"], {"legacy": 900, "orbdata": 50})
+        self.assertEqual(days["2026-12-23"], {"legacy": 900, "redirected": 0, "followed": 0, "orbdata": 50,
+                                              "files": {"www.amsat.org" + NASABARE: 900,
+                                                        "orbdata.amsat.org" + JSON: 50},
+                                              "redirected_files": {}, "followed_files": {}})
+
+    def test_redirects_are_counted_by_the_first_server_and_file(self):
+        with mock.patch.object(traffic, "post", return_value=answer(0, 50, 1000, 970)) as post:
+            day = traffic.count_day("t", "z", TODAY)
+        self.assertEqual((day["legacy"], day["redirected"], day["followed"], day["orbdata"]), (0, 1000, 970, 50))
+        self.assertEqual(day["redirected_files"], {"www.amsat.org" + NASABARE: 1000})
+        self.assertEqual(day["followed_files"], {"orbdata.amsat.org" + NASABARE: 970})
+        self.assertEqual(day["files"], {"orbdata.amsat.org" + JSON: 50})
+        sent = post.call_args.args[1]["variables"]
+        self.assertEqual(sent["redirected"]["edgeResponseStatus_in"], [301, 308])
+        self.assertNotIn("amsat.org", sent["redirected"]["clientRequestHTTPHost_in"])
+        self.assertEqual(sent["redirected"]["OR"], traffic.LEGACY["OR"])
+        self.assertEqual(sent["followed"]["clientRequestQuery_like"], sent["orbdata"]["clientRequestQuery_notlike"])
+        self.assertNotIn(308, sent["legacy"]["edgeResponseStatus_in"])
+        self.assertNotIn(308, sent["orbdata"]["edgeResponseStatus_in"])
+
+    def test_days_without_files_are_counted_again(self):
+        old = {"legacy": 7, "orbdata": 7}
+        traffic.save(self.path, {"2026-10-01": old, "2026-12-01": old})
+        with mock.patch.object(traffic, "post", return_value=answer(1000, 1)):
+            traffic.update(self.path, "t", "z", TODAY)
+        days = self.days()
+        self.assertEqual(days["2026-10-01"], old)  # too old to ask for
+        self.assertIn("files", days["2026-12-01"])
 
     def test_failure_keeps_the_days_already_counted(self):
         answers = [answer(5, 5), {"data": None, "errors": [{"message": "rate limited"}]}]
