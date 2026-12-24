@@ -43,9 +43,8 @@ same /gpdata/AMSAT-GeneralPerturbations.xml  /gpdata/current/daily-bulletin.xml
 same /gpdata/AMSAT-GeneralPerturbations.kvn  /gpdata/current/daily-bulletin.kvn
 same /gpdata/AMSAT-SatPC32.xml               /gpdata/current/daily-bulletinPC32.xml
 # The legacy servers' addresses: the redirects from them keep the path.
-for f in nasabare.txt dailytle.txt daily-bulletin.txt nasa.all amsat.pdb; do
+for f in nasa.all amsat.pdb; do
     check 200 "$(code "$B/tle/current/$f")" "GET /tle/current/$f"
-    same "/amsat/ftp/keps/current/$f" "/tle/current/$f"
 done
 same /tle/current/nasa.all      /tle/current/daily-bulletin.txt
 same /tle/dailytle.txt          /tle/current/dailytle.txt

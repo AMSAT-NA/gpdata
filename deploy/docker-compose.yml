@@ -41,7 +41,7 @@ services:
       # plain HTTP too (docs/agents/architecture.md). Files only: pages and
       # directories still redirect. Traefik's redirect to HTTPS has priority
       # 1000, so the exception needs a higher one. "$$" is Compose's "$".
-      - "traefik.http.routers.gpdata-http.rule=Host(`orbdata.amsat.org`) && (Path(`/gpdata/AMSAT-SatPC32.xml`) || Path(`/gpdata/AMSAT-GeneralPerturbations.tle`) || PathRegexp(`^/gpdata/current/[A-Za-z0-9-]+[.](json|kvn|xml)$$`) || PathRegexp(`^/(tle|tle/current|amsat/ftp/keps/current)/[a-z-]+[.](txt|all|pdb)$$`))"
+      - "traefik.http.routers.gpdata-http.rule=Host(`orbdata.amsat.org`) && (Path(`/gpdata/AMSAT-SatPC32.xml`) || Path(`/gpdata/AMSAT-GeneralPerturbations.tle`) || PathRegexp(`^/gpdata/current/[A-Za-z0-9-]+[.](json|kvn|xml)$$`) || PathRegexp(`^/(tle|tle/current)/[a-z-]+[.](txt|all|pdb)$$`))"
       - "traefik.http.routers.gpdata-http.entrypoints=web"
       - "traefik.http.routers.gpdata-http.priority=2000"
       - "traefik.http.services.gpdata.loadbalancer.server.port=80"

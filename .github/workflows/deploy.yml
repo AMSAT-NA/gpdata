@@ -181,7 +181,7 @@ jobs:
                    /gpdata/AMSAT-GeneralPerturbations.tle /tle/current/nasabare.txt \
                    /tle/current/dailytle.txt /tle/current/daily-bulletin.txt \
                    /tle/current/nasa.all /tle/current/amsat.pdb /tle/dailytle.txt \
-                   /amsat/ftp/keps/current/nasabare.txt /gpdata/current/daily-bulletin.json; do
+                   /tle/daily-bulletin.txt /gpdata/current/daily-bulletin.json; do
             S=$(curl -s -o /dev/null -w "%{http_code}" "$HTTP_URL$P")
             echo "http $P -> $S"; [ "$S" = "200" ]
           done

@@ -62,9 +62,7 @@ COPY web/ /var/www/html/
 # The legacy servers' other addresses for the TLE files, so that a redirect
 # from them only changes the hostname (docs/agents/architecture.md). They
 # were symlinks on www.amsat.org too.
-RUN mkdir -p /var/www/html/amsat/ftp/keps \
-    && ln -s ../../../tle/current /var/www/html/amsat/ftp/keps/current \
-    && ln -s current/dailytle.txt /var/www/html/tle/dailytle.txt \
+RUN ln -s current/dailytle.txt /var/www/html/tle/dailytle.txt \
     && ln -s current/daily-bulletin.txt /var/www/html/tle/daily-bulletin.txt \
     && ln -s daily-bulletin.txt /var/www/html/tle/current/nasa.all
 # The jobs run as www-data, whose home (/var/www) it can't write. The
