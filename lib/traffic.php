@@ -226,7 +226,7 @@ function gpdata_traffic_section(string $file): string
         <section id="statistics">
           <h2>Server Statistics</h2>
           <p>AMSAT's orbital elements (GP) data have moved from legacy servers, effective 19 December 2026. The
-          data statistics below measure community use of the new server.</p>
+          statistics below measure community use of the new server.</p>
           <div class="chart-title">$period</div>
           <div class="status">
           $tiles
