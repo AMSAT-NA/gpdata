@@ -31,8 +31,8 @@ RUN sed -i 's|^<VirtualHost \*:80>$|&\n\tServerName ${SITE_URL}\n\tUseCanonicalN
         > /etc/apache2/conf-available/remoteip.conf \
     && a2enmod remoteip && a2enconf remoteip
 
-# Serve .tle and .kvn as text: Apache has no type for either.
-RUN echo 'AddType text/plain .tle .kvn' > /etc/apache2/conf-available/gpdata-types.conf \
+# Serve .tle, .kvn and nasa.all as text: Apache has no type for them.
+RUN echo 'AddType text/plain .tle .kvn .all' > /etc/apache2/conf-available/gpdata-types.conf \
     && a2enconf gpdata-types
 
 # Scheduler: supercronic runs the crontab as a child of the entrypoint,
@@ -59,6 +59,12 @@ COPY docker/docker-entrypoint.sh /usr/local/bin/gpdata-entrypoint
 # Shared PHP code outside the web root (/var/www/lib), then the site.
 COPY lib/ /var/www/lib/
 COPY web/ /var/www/html/
+# The legacy servers' other addresses for the TLE files, so that a redirect
+# from them only changes the hostname (docs/agents/architecture.md). They
+# were symlinks on www.amsat.org too.
+RUN ln -s current/dailytle.txt /var/www/html/tle/dailytle.txt \
+    && ln -s current/daily-bulletin.txt /var/www/html/tle/daily-bulletin.txt \
+    && ln -s daily-bulletin.txt /var/www/html/tle/current/nasa.all
 # The jobs run as www-data, whose home (/var/www) it can't write. The
 # spacetrack library caches in $XDG_CACHE_HOME (platformdirs), so give it
 # a directory of its own; without it gpupdate.py fails with

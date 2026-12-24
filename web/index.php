@@ -251,7 +251,7 @@ footer .small a { color: inherit; display: inline-block; padding: .3rem 0; }
 <section id="files">
   <h2>Files</h2>
   <table>
-    <tr><th>Format</th><th>Address</th><th class="what">What it is</th></tr>
+    <tr><th>Format</th><th>Path</th><th class="what">What it is</th></tr>
 <?php foreach ($files as [$name, $path, $what]): ?>
     <tr>
       <td><?= $h($name) ?></td>

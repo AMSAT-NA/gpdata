@@ -39,14 +39,27 @@ clear once downloaded, no `/current/`). Advertise the SatPC32 one with
 `?GROUP` on the end: the server ignores it, SatPC32 takes it as "this is
 XML".
 
-`/gpdata/AMSAT-SatPC32.xml` and its older name
-`/gpdata/current/daily-bulletinPC32.xml` are the only addresses served
-over plain HTTP, because SatPC32 can't use HTTPS (Matt, 2026-12-23).
-Everything else is redirected to HTTPS by Traefik. The exception is the
-`gpdata-satpc32-http` router in `deploy/docker-compose.yml`; it works only
+**Legacy addresses.** The current element files under `/tle/` on
+www.amsat.org, and `/tle/` and `/gpdata/` on newark192.amsat.org, are here
+at the same path, so the legacy servers can redirect by changing only the
+hostname, never the file name (Matt, 2026-12-24). Besides the older names
+below, that is `/tle/current/nasa.all` (the same as `daily-bulletin.txt`),
+`/tle/dailytle.txt` and `/tle/daily-bulletin.txt`: symlinks made in the
+`Dockerfile`, as on www.amsat.org. Not here, so not to be redirected:
+`amsat.pdb` (for Palm handhelds) and `/amsat/ftp/keps/`, which are not
+being kept (Matt, 2026-12-24), and the archives in `/tle/historical/` and
+`/tle/hist.bak/`.
+
+**Plain HTTP.** SatPC32 and other old programs can't use HTTPS (Matt,
+2026-12-23), so `/gpdata/AMSAT-SatPC32.xml`,
+`/gpdata/AMSAT-GeneralPerturbations.tle` and every legacy address are
+served over plain HTTP as well. A redirect to them must point to `http://`
+for a request that came over HTTP. Everything else is redirected to HTTPS
+by Traefik. The exception is the `gpdata-http` router in
+`deploy/docker-compose.yml`; it works only
 while its priority is above the redirect's (1000, set in the AMSAT IT
 Internal repo's Traefik config) and Cloudflare's *Always Use HTTPS* is
-off for the zone. The deploy checks the file and the redirect.
+off for the zone. The deploy checks the files and the redirect.
 
 Cloudflare's Browser Integrity Check answers 403 (error 1010) to the names
 some old Windows programs send, such as `Microsoft URL Control`. A rule in

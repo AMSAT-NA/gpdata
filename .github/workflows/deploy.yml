@@ -174,11 +174,15 @@ jobs:
           # Writes refuse visitors who aren't signed in.
           S=$(curl -s -o /dev/null -w "%{http_code}" -X POST -d 'AMSAT_NAME=X' "$SITE_URL/add-sat.php")
           echo "POST /add-sat.php -> $S"; [ "$S" = "401" ]
-          # SatPC32 can't use HTTPS: its file must answer over plain HTTP,
-          # while the rest of the site still redirects.
+          # SatPC32 and other old programs can't use HTTPS: these files must
+          # answer over plain HTTP, while the rest of the site still redirects.
           HTTP_URL="http://${SITE_URL#https://}"
-          for P in /gpdata/AMSAT-SatPC32.xml /gpdata/current/daily-bulletinPC32.xml; do
-            S=$(curl -s -o /dev/null -w "%{http_code}" "$HTTP_URL$P?GROUP")
+          for P in '/gpdata/AMSAT-SatPC32.xml?GROUP' '/gpdata/current/daily-bulletinPC32.xml?GROUP' \
+                   /gpdata/AMSAT-GeneralPerturbations.tle /tle/current/nasabare.txt \
+                   /tle/current/dailytle.txt /tle/current/daily-bulletin.txt \
+                   /tle/current/nasa.all /tle/dailytle.txt \
+                   /tle/daily-bulletin.txt /gpdata/current/daily-bulletin.json; do
+            S=$(curl -s -o /dev/null -w "%{http_code}" "$HTTP_URL$P")
             echo "http $P -> $S"; [ "$S" = "200" ]
           done
           S=$(curl -s -o /dev/null -w "%{http_code}" "$HTTP_URL/login.php")

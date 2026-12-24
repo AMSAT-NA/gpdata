@@ -63,3 +63,8 @@ CHANGE LOG:
     - Fixed Server Statistics leaving out the GP and TLE chart and showing
       too few direct downloads. Redirects from the legacy servers are
       counted without a mark on the address. (Issue #42, PR #43)
+    - The current element files under /tle/ and /gpdata/ on the legacy
+      servers are now on orbdata.amsat.org at the same address, over HTTPS
+      and plain HTTP. (Issue #40, PR #41)
+    - Landing page: the file table's "Address" column is now called "Path".
+      (PR #41)
