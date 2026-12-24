@@ -132,7 +132,6 @@ td code { white-space: nowrap; }
 }
 .badge.ok { background: #1e7d32; }
 .badge.stale { background: #c62828; }
-.note { color: var(--muted); font-size: .9rem; }
 .chart { margin: 1.25rem 0 .75rem; }
 .chart-title { font-weight: 600; margin-top: 1rem; }
 .legend { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin: .25rem 0 1rem; color: var(--muted); font-size: .9rem; }
@@ -164,7 +163,7 @@ i.legacy { background: var(--legacy); }
 .scroll { max-height: 20rem; overflow: auto; }
 .numbers { font-variant-numeric: tabular-nums; }
 .numbers td { white-space: nowrap; }
-#migration .status { margin-top: .5rem; }
+#statistics .status { margin-top: .5rem; }
 iframe.banner { display: block; border: 0; width: 100%; height: 0; margin: 0 0 1.25rem; }
 footer { color: var(--muted); font-size: .9rem; text-align: center; }
 footer .support {

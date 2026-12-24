@@ -109,7 +109,7 @@ and look the same on all three; keep the colours in
 
 ## Download counts
 
-The landing page's "Moving from legacy servers" section shows the AMSAT
+The landing page's "Server Statistics" section shows the AMSAT
 Board and the community how far users have moved from the legacy
 servers (Matt, 2026-12-23). It compares servers, not file names, so say
 "legacy servers", not "old addresses" or "legacy locations" (Matt,
@@ -119,8 +119,9 @@ totals, `lib/traffic.php` draws the last 90 days from them.
 - **Source:** Cloudflare's GraphQL Analytics API
   (`httpRequestsAdaptiveGroups`), since all the hostnames are proxied in the
   amsat.org zone. Every plan has at least 31 days of it, 30 days per
-  query, 300 queries per 5 minutes. It is sampled, so the page calls the
-  counts approximate and rounds them. One query per day of data: 30 on the
+  query, 300 queries per 5 minutes. It is sampled, so the counts are
+  estimates and the page rounds them; it doesn't say so in words (Matt,
+  2026-12-24). One query per day of data: 30 on the
   first run, then 2.
 - **Legacy** is the current elements on `www.amsat.org`: `/tle/current/`,
   `/tle/dailytle.txt`, `/tle/daily-bulletin.txt` and
