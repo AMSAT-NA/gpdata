@@ -92,7 +92,7 @@ function gpdata_traffic_by_format(array $files): array
         }
         $format = match (strtolower(pathinfo($path, PATHINFO_EXTENSION))) {
             'json', 'kvn', 'xml' => 'gp',
-            'tle', 'txt' => 'tle',
+            'tle', 'txt', 'all', 'pdb' => 'tle',
             default => 'other',
         };
         $sum[$format] += $n;

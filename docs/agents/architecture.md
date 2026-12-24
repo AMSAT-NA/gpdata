@@ -129,12 +129,13 @@ totals, `lib/traffic.php` draws the last 90 days from them.
   copy here, so nobody can move away from it. Also `/gpdata/` and `/tle/`
   on `newark192.amsat.org`, which has been behind Cloudflare only since
   about 2026-12-24, so earlier days leave it out.
-- **New** is everything under `/gpdata/` and `/tle/` on
-  `orbdata.amsat.org`, including the deprecated names. The landing page
+- **New** is everything under `/gpdata/`, `/tle/` and
+  `/amsat/ftp/keps/current/` on `orbdata.amsat.org`, including the deprecated names. The landing page
   and `health.php` (polled by Uptime Kuma) aren't downloads.
 - **Formats** (second chart, orbdata only, two lines because stacked bars
   were misread; Matt, 2026-12-24): GP is the
-  JSON, KVN and XML files, TLE is `.tle` and the `.txt` files. Moving off
+  JSON, KVN and XML files, TLE is `.tle` and the `.txt` files, `nasa.all` and
+  `amsat.pdb`. Moving off
   TLE is a separate change from moving off the legacy servers, so it has
   its own chart. New file names are `/gpdata/AMSAT-*`. The legacy servers
   aren't in it: www.amsat.org has TLE files only, and with about 100,000

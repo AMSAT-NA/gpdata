@@ -74,6 +74,8 @@ class TrafficTest(unittest.TestCase):
         self.assertEqual(sent["redirected"]["edgeResponseStatus_in"], [301, 308])
         self.assertNotIn("amsat.org", sent["redirected"]["clientRequestHTTPHost_in"])
         self.assertEqual(sent["redirected"]["OR"], traffic.LEGACY["OR"])
+        # The redirects keep the path, so orbdata has the legacy folders too.
+        self.assertIn({"clientRequestPath_like": "/amsat/ftp/keps/current/%"}, sent["orbdata"]["OR"])
         self.assertNotIn(308, sent["legacy"]["edgeResponseStatus_in"])
         self.assertNotIn(308, sent["orbdata"]["edgeResponseStatus_in"])
 
