@@ -96,6 +96,9 @@ jobs:
           SPACETRACK_USERNAME: ${{ secrets.SPACETRACK_USERNAME }}
           SPACETRACK_PASSWORD: ${{ secrets.SPACETRACK_PASSWORD }}
           GPDATA_SCHEDULER: ${{ vars.GPDATA_SCHEDULER || 'on' }}
+          # Optional: without them the landing page has no download chart.
+          CLOUDFLARE_ANALYTICS_TOKEN: ${{ secrets.CLOUDFLARE_ANALYTICS_TOKEN }}
+          CLOUDFLARE_ZONE_ID: ${{ vars.CLOUDFLARE_ZONE_ID }}
         run: |
           for v in SITE_URL MYSQL_HOST MYSQL_USER MYSQL_DATABASE MYSQL_HISTORY_DATABASE \
                    MYSQL_PASSWORD SPACETRACK_USERNAME SPACETRACK_PASSWORD; do
@@ -121,6 +124,8 @@ jobs:
             echo "GPDATA_SCHEDULER=$GPDATA_SCHEDULER"
             echo "SPACETRACK_USERNAME=$SPACETRACK_USERNAME"
             echo "SPACETRACK_PASSWORD=$SPACETRACK_PASSWORD"
+            echo "CLOUDFLARE_ANALYTICS_TOKEN=$CLOUDFLARE_ANALYTICS_TOKEN"
+            echo "CLOUDFLARE_ZONE_ID=$CLOUDFLARE_ZONE_ID"
           } > /tmp/gpdata.env
 
       # data/ (the sign-in log) and content/banner.md (the site banner) stay

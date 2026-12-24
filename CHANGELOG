@@ -53,3 +53,5 @@ CHANGE LOG:
 2026-12-24:
     - The SatPC32 file's older name, daily-bulletinPC32.xml, can be fetched
       over plain HTTP too. (Issue #34, PR #35)
+    - Landing page: a chart of how many downloads have moved from legacy
+      servers to orbdata.amsat.org. (Issue #32, PR #33)

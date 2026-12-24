@@ -11,3 +11,8 @@
 # isn't the top or bottom of the hour, and at most one GP query an hour.
 # The bulletins are also written at container start.
 46 11,23 * * * /opt/gpdata/bin/run-gpupdate.sh; /opt/gpdata/bin/generate-bulletins.sh
+
+# Yesterday's download counts from Cloudflare, for the landing page's
+# "Moving from legacy servers" chart. Once a day would do; the other
+# runs make up for a failed one. Also runs at container start.
+20 */6 * * * /opt/gpdata/venv/bin/python /opt/gpdata/jobs/traffic.py

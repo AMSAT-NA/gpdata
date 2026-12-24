@@ -26,6 +26,11 @@ setpriv --reuid=www-data --regid=www-data --init-groups \
 if [ "${GPDATA_SCHEDULER:-on}" != "off" ]; then
     setpriv --reuid=www-data --regid=www-data --init-groups \
         supercronic /etc/gpdata/crontab &
+    # Download counts for the landing page's chart, so a new deployment
+    # doesn't wait for the schedule. In the background: the site doesn't
+    # depend on them.
+    setpriv --reuid=www-data --regid=www-data --init-groups \
+        /opt/gpdata/venv/bin/python /opt/gpdata/jobs/traffic.py &
 fi
 
 exec docker-php-entrypoint "$@"
