@@ -205,7 +205,7 @@ footer .small a { color: inherit; display: inline-block; padding: .3rem 0; }
   .numbers { display: table; font-size: .82rem; }
   .numbers tbody { display: table-row-group; }
   .numbers tr, .numbers tr:first-child { display: table-row; }
-  .numbers th { padding: .4rem .25rem; }
+  .numbers th { padding: .4rem .25rem; font-size: .75rem; }
   .numbers td { display: table-cell; padding: .4rem .25rem; white-space: normal; font-weight: 400; border-top: 1px solid var(--line); }
 }
 </style>

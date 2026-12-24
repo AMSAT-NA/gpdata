@@ -153,7 +153,7 @@ function gpdata_traffic_chart(string $title, array $days, array $series, string 
           <details>
             <summary>Totals for $from to $to</summary>
             <div class="scroll"><table class="numbers">
-              <tr><th></th><th>Total</th><th>Per day</th><th>Share</th></tr>
+              <tr><th></th><th>Total</th><th>Per day</th><th>Percentage of Total</th></tr>
         $rows    </table></div>
           </details>
 
@@ -188,7 +188,7 @@ function gpdata_traffic_section(string $file): string
     $perDay = fn(string $k) => gpdata_traffic_number($sum($k) / count($week));
     $period = gpdata_traffic_period($week);
     $share = gpdata_traffic_share($sum('orbdata'), $sum('orbdata') + $sum('via'));
-    $tiles = gpdata_traffic_tile('Share direct to orbdata.amsat.org', $share)
+    $tiles = gpdata_traffic_tile('Percentage direct to orbdata.amsat.org', $share)
         . gpdata_traffic_tile('Direct to orbdata.amsat.org, per day', $perDay('orbdata'))
         . gpdata_traffic_tile('Via legacy servers, per day', $perDay('via'));
     $servers = gpdata_traffic_chart('Downloads per day', $days,
@@ -209,7 +209,7 @@ function gpdata_traffic_section(string $file): string
         $formatPeriod = gpdata_traffic_period($week);
         $note = $redirects ? ' Redirected downloads are left out of the chart, because nearly all of them are TLE.' : '';
         $chart = gpdata_traffic_chart($redirects ? 'Direct downloads per day from orbdata.amsat.org, by format'
-            : 'Downloads per day from orbdata.amsat.org, by format', $formatDays, ['gp' => 'GP', 'tle' => 'TLE'], 'GP share');
+            : 'Downloads per day from orbdata.amsat.org, by format', $formatDays, ['gp' => 'GP', 'tle' => 'TLE'], 'GP percentage of total');
         $formats = <<<HTML
               <h3>GP and TLE formats</h3>
               <p>TLE is the legacy format, and has no room for catalog numbers above 69999. The GP formats

@@ -31,7 +31,7 @@ has yes "$SECTION" "chart with counts"
 has yes 'data-tip="2026-12-22|Direct to orbdata.amsat.org: 1,500|Via legacy servers: 26,800|Moved: 5%"' "the day's numbers are on its bar"
 has yes '<summary>Totals for 2026-12-21 to 2026-12-22</summary>' "the table names the chart's period"
 has yes '<tr><td>Via legacy servers</td><td>56,800</td><td>28,400</td><td>97%</td></tr>' "totals for the period"
-has yes 'data-tip="2026-12-22|GP: 300|TLE: 1,200|GP share: 20%"' "the day's formats are on its bar"
+has yes 'data-tip="2026-12-22|GP: 300|TLE: 1,200|GP percentage of total: 20%"' "the day's formats are on its bar"
 has yes 'using the new file names</div><div class="value">40%</div>' "share of the new file names"
 has no 'edirected downloads' "nothing about redirects before there are any"
 
