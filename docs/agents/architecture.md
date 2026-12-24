@@ -143,21 +143,23 @@ totals, `lib/traffic.php` draws the last 90 days from them.
   drawn later. Days counted before this were counted again.
 - **Redirected** (Matt, 2026-12-24): the legacy servers will redirect to
   orbdata with a 308 or 301 (not decided; both count), and then everything
-  is served by orbdata. Those redirects are counted by the server and file first asked for (`redirected`). The
-  redirects must add `?from=legacy` to the address (orbdata ignores it), so
-  that orbdata's own count can leave those clients out (`orbdata`) and
-  count them apart (`followed`). Only direct downloads count as moved: the
-  others still use the old address. `followed` well below `redirected`
-  means programs are failing on the redirect. Subtracting the redirects instead
-  doesn't work: a few percent that don't follow, or sampling error, is more
-  than all the direct downloads. The legacy servers also have redirects of
-  their own, about 100 to 200 a day, so the page ignores `redirected` on a
-  day without `followed`, unless it is more than `legacy`. `amsat.org` is left out of `redirected`: it
-  redirects to www, which is counted. For another status or mark, change
-  `REDIRECTED` or `MARK` in `jobs/traffic.py`. The chart
-  has two categories (Matt, 2026-12-24): direct, and via the legacy servers,
-  which is `redirected` plus what they still serve themselves. The format
-  part mentions redirects only once there are any.
+  is served by orbdata. Those redirects are counted by the server and file
+  first asked for (`redirected`), and count as via the legacy servers: these
+  users still have the old address. Matt doesn't want a mark on the
+  redirected addresses, so orbdata can't tell who was redirected.
+  `lib/traffic.php` takes the redirects off orbdata's file of the same name;
+  when they are most of that file's downloads, none of it counts as direct,
+  because sampling error on 100,000 redirects is more than all the direct
+  downloads. So direct users of an old name such as `nasabare.txt` on
+  orbdata aren't seen any more once it is redirected to. **A redirect must
+  keep the file name**: one that leads to a new name
+  (`AMSAT-GeneralPerturbations.tle`) would count as direct.
+- The legacy servers have redirects of their own, about 100 to 200 a day;
+  `gpdata_traffic_redirects()` leaves them out. `amsat.org` isn't counted in
+  `redirected`: it redirects to www, which is. For another status, change
+  `REDIRECTED` in `jobs/traffic.py`.
+- The first chart has two categories (Matt, 2026-12-24): direct, and via the
+  legacy servers, which is `redirected` plus what they still serve.
 - Otherwise only answers with status 200, 206 or 304 count.
 - Under each chart is a table of totals for the days it shows, not a list
   of days (Matt, 2026-12-24); a day's numbers are on its bar.
