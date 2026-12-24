@@ -33,9 +33,6 @@ DOWNLOADED = [200, 206, 304]
 # legacy hosts ever redirect these files for another reason (http to https),
 # that would be counted too.
 REDIRECTED = [301, 308]
-# The redirects add ?from=legacy to the address, so that the clients they
-# bring can be told from those that ask orbdata directly.
-MARK = "%from=legacy%"
 
 # The current elements only: /tle/historical/ has no copy on orbdata, so
 # nobody can move away from it. amsat.org without www is only counted if it
@@ -63,7 +60,6 @@ ORBDATA = {
 QUERY = """
 query ($zone: string!, $legacy: ZoneHttpRequestsAdaptiveGroupsFilter_InputObject!,
        $redirected: ZoneHttpRequestsAdaptiveGroupsFilter_InputObject!,
-       $followed: ZoneHttpRequestsAdaptiveGroupsFilter_InputObject!,
        $orbdata: ZoneHttpRequestsAdaptiveGroupsFilter_InputObject!) {
   viewer {
     zones(filter: {zoneTag: $zone}) {
@@ -72,10 +68,6 @@ query ($zone: string!, $legacy: ZoneHttpRequestsAdaptiveGroupsFilter_InputObject
         dimensions { clientRequestHTTPHost clientRequestPath }
       }
       redirected: httpRequestsAdaptiveGroups(limit: 1000, orderBy: [count_DESC], filter: $redirected) {
-        count
-        dimensions { clientRequestHTTPHost clientRequestPath }
-      }
-      followed: httpRequestsAdaptiveGroups(limit: 1000, orderBy: [count_DESC], filter: $followed) {
         count
         dimensions { clientRequestHTTPHost clientRequestPath }
       }
@@ -121,11 +113,10 @@ def count_day(token, zone, day):
     """Downloads of one UTC day.
 
     legacy:     served by the legacy servers
-    redirected: answered there with a redirect to orbdata
-    followed:   served by orbdata after such a redirect
-    orbdata:    served by orbdata to clients that asked it directly
+    redirected: answered there with a redirect
+    orbdata:    served by orbdata, also to clients that were redirected
     files:      {"host/path": n} for legacy and orbdata together;
-                redirected_files and followed_files for the other two
+                redirected_files for the redirects
     """
     common = {
         "datetime_geq": f"{day}T00:00:00Z",
@@ -141,8 +132,7 @@ def count_day(token, zone, day):
             # Without amsat.org, which redirects to www and is counted there.
             "redirected": {**common, "edgeResponseStatus_in": REDIRECTED,
                            "clientRequestHTTPHost_in": ["www.amsat.org", NEWARK], **LEGACY},
-            "followed": {**downloaded, **ORBDATA, "clientRequestQuery_like": MARK},
-            "orbdata": {**downloaded, **ORBDATA, "clientRequestQuery_notlike": MARK},
+            "orbdata": {**downloaded, **ORBDATA},
         },
     })
     if answer.get("errors"):
@@ -150,10 +140,9 @@ def count_day(token, zone, day):
     try:
         found = answer["data"]["viewer"]["zones"][0]
         # No group at all means no requests.
-        counts = {k: sum(int(g["count"]) for g in found[k]) for k in ("legacy", "redirected", "followed", "orbdata")}
+        counts = {k: sum(int(g["count"]) for g in found[k]) for k in ("legacy", "redirected", "orbdata")}
         return {**counts, "files": by_file(found["legacy"] + found["orbdata"]),
-                "redirected_files": by_file(found["redirected"]),
-                "followed_files": by_file(found["followed"])}
+                "redirected_files": by_file(found["redirected"])}
     except (KeyError, IndexError, TypeError) as e:
         raise TrafficError("no zone in the answer: check the zone ID and the token's zone") from e
 

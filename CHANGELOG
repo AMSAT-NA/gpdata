@@ -60,3 +60,6 @@ CHANGE LOG:
     - Server Statistics: a second chart shows downloads from
       orbdata.amsat.org in the GP formats and as TLE. Downloads redirected
       from the legacy servers count as "via legacy servers". (Issue #38, PR #39)
+    - Fixed Server Statistics leaving out the GP and TLE chart and showing
+      too few direct downloads. Redirects from the legacy servers are
+      counted without a mark on the address. (Issue #42, PR #43)
