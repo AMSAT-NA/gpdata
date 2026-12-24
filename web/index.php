@@ -138,8 +138,8 @@ td code { white-space: nowrap; }
 .legend { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin: .25rem 0 1rem; color: var(--muted); font-size: .9rem; }
 .legend i { display: inline-block; width: .75rem; height: .75rem; border-radius: 3px; margin-right: .4rem; }
 i.orbdata, i.gp { background: var(--accent); }
-i.legacy { background: var(--legacy); }
-i.tle, i.redirected { background: var(--tle); }
+i.via { background: var(--legacy); }
+i.tle { background: var(--tle); }
 .plot { position: relative; display: flex; gap: .5rem; }
 .axis {
   display: flex; flex-direction: column; justify-content: space-between; text-align: right;

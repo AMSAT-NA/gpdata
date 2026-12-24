@@ -182,21 +182,19 @@ function gpdata_traffic_section(string $file): string
     if (!$days) {
         return '';
     }
-    // Until the legacy servers redirect, the page doesn't mention it.
+    // Asked for at a legacy server: redirected here, or still served there.
+    $days = array_map(fn($d) => $d + ['via' => $d['legacy'] + $d['redirected']], $days);
     $redirects = array_sum(array_column($days, 'redirected')) > 0;
     $week = array_slice($days, -7, null, true);
     $sum = fn(string $k) => array_sum(array_column($week, $k));
     $perDay = fn(string $k) => gpdata_traffic_number($sum($k) / count($week));
     $period = gpdata_traffic_period($week);
-    $share = gpdata_traffic_share($sum('orbdata'), $sum('orbdata') + $sum('redirected') + $sum('legacy'));
-    $direct = $redirects ? 'Direct to orbdata.amsat.org' : 'orbdata.amsat.org';
-    $tiles = gpdata_traffic_tile($redirects ? 'Share direct to orbdata.amsat.org' : 'Share from orbdata.amsat.org', $share)
-        . gpdata_traffic_tile("$direct, per day", $perDay('orbdata'))
-        . ($redirects ? gpdata_traffic_tile('Redirected from legacy servers, per day', $perDay('redirected')) : '')
-        . gpdata_traffic_tile('Legacy servers, per day', $perDay('legacy'));
-    $servers = gpdata_traffic_chart('Downloads per day', $days, ['orbdata' => $direct]
-        + ($redirects ? ['redirected' => 'Redirected from legacy servers'] : [])
-        + ['legacy' => 'Legacy servers'], 'Moved');
+    $share = gpdata_traffic_share($sum('orbdata'), $sum('orbdata') + $sum('via'));
+    $tiles = gpdata_traffic_tile('Share direct to orbdata.amsat.org', $share)
+        . gpdata_traffic_tile('Direct to orbdata.amsat.org, per day', $perDay('orbdata'))
+        . gpdata_traffic_tile('Via legacy servers, per day', $perDay('via'));
+    $servers = gpdata_traffic_chart('Downloads per day', $days,
+        ['orbdata' => 'Direct to orbdata.amsat.org', 'via' => 'Via legacy servers'], 'Moved');
 
     $formats = '';
     // From the first day orbdata served a file.

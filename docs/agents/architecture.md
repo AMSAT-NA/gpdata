@@ -151,8 +151,10 @@ totals, `lib/traffic.php` draws the last 90 days from them.
   doesn't work: a few percent that don't follow, or sampling error, is more
   than all the direct downloads. `amsat.org` is left out of `redirected`: it
   redirects to www, which is counted. For another status or mark, change
-  `REDIRECTED` or `MARK` in `jobs/traffic.py`. The page mentions redirects
-  only once there are any.
+  `REDIRECTED` or `MARK` in `jobs/traffic.py`. The chart
+  has two categories (Matt, 2026-12-24): direct, and via the legacy servers,
+  which is `redirected` plus what they still serve themselves. The format
+  part mentions redirects only once there are any.
 - Otherwise only answers with status 200, 206 or 304 count.
 - **Only daily totals**, by server and file, are requested, stored and shown. Don't add
   anything about clients (addresses, user agents, countries).
