@@ -39,14 +39,19 @@ clear once downloaded, no `/current/`). Advertise the SatPC32 one with
 `?GROUP` on the end: the server ignores it, SatPC32 takes it as "this is
 XML".
 
-`/gpdata/AMSAT-SatPC32.xml` and its older name
-`/gpdata/current/daily-bulletinPC32.xml` are the only addresses served
-over plain HTTP, because SatPC32 can't use HTTPS (Matt, 2026-12-23).
-Everything else is redirected to HTTPS by Traefik. The exception is the
-`gpdata-satpc32-http` router in `deploy/docker-compose.yml`; it works only
+Some files are served over plain HTTP as well as HTTPS, because SatPC32
+and other old programs can't use HTTPS (Matt, 2026-12-23):
+`/gpdata/AMSAT-SatPC32.xml`, `/gpdata/AMSAT-GeneralPerturbations.tle`, and
+their older names (`/gpdata/current/daily-bulletinPC32.xml`,
+`/tle/current/nasabare.txt`, `dailytle.txt` and `daily-bulletin.txt`). The
+TLE files are there so that programs sent here from the legacy addresses
+keep working; such a redirect must point to `http://` for a request that
+came over HTTP. Everything else is redirected to HTTPS by Traefik. The
+exception is the `gpdata-http` router in `deploy/docker-compose.yml`,
+which names each path; it works only
 while its priority is above the redirect's (1000, set in the AMSAT IT
 Internal repo's Traefik config) and Cloudflare's *Always Use HTTPS* is
-off for the zone. The deploy checks the file and the redirect.
+off for the zone. The deploy checks the files and the redirect.
 
 Cloudflare's Browser Integrity Check answers 403 (error 1010) to the names
 some old Windows programs send, such as `Microsoft URL Control`. A rule in
