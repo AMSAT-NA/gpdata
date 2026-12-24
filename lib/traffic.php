@@ -32,9 +32,6 @@ function gpdata_traffic_days(string $file): array
             $day['orbdata'] = max(0, $n['orbdata'] - $redirected);
         } elseif (is_array($n['files'] ?? null)) {
             $day['formats'] = gpdata_traffic_by_format($n['files']);
-            $all = gpdata_traffic_by_format(is_array($n['followed_files'] ?? null) ? $n['followed_files'] : []);
-            $day['formats']['served_gp'] = $day['formats']['gp'] + $all['gp'];
-            $day['formats']['served_tle'] = $day['formats']['tle'] + $all['tle'];
         }
         $days[$date] = $day;
     }
@@ -103,7 +100,7 @@ function gpdata_traffic_scale(int $max): int
 }
 
 /**
- * Stacked bars by day, and the same numbers in a table.
+ * Stacked bars by day, and a table of the totals for the days they cover.
  *
  * @param array<string, array<string, mixed>> $days  counts by series, by date
  * @param array<string, string> $series  labels by key, from the bottom up
@@ -113,26 +110,27 @@ function gpdata_traffic_chart(string $title, array $days, array $series, string 
 {
     $counts = array_map(fn($d) => array_map(fn($k) => $d[$k], array_combine(array_keys($series), array_keys($series))), $days);
     $scale = gpdata_traffic_scale(max(array_map('array_sum', $counts)));
-    $bars = $rows = '';
+    $bars = '';
     foreach ($counts as $date => $d) {
         $share = gpdata_traffic_share(reset($d), array_sum($d));
-        $segments = $cells = '';
+        $segments = '';
         $tip = $date;
         foreach ($d as $k => $n) {
             $text = gpdata_traffic_number($n);
             $tip .= "|$series[$k]: $text";
-            $cells .= "<td>$text</td>";
             if ($n > 0) {
                 $segments = sprintf('<i class="%s" style="height:%.3f%%"></i>', $k, 100 * $n / $scale) . $segments;
             }
         }
         $bars .= "<div class=\"day\" data-tip=\"$tip|$shareLabel: $share\">$segments</div>";
-        $rows = "<tr><td>$date</td>$cells<td>$share</td></tr>\n" . $rows;
     }
-    $legend = $heads = '';
+    $legend = $rows = '';
+    $all = array_sum(array_map('array_sum', $counts));
     foreach ($series as $k => $label) {
         $legend .= "<span><i class=\"$k\"></i>$label</span> ";
-        $heads .= "<th>$label</th>";
+        $total = array_sum(array_column($counts, $k));
+        $rows .= "<tr><td>$label</td><td>" . gpdata_traffic_number($total) . '</td><td>'
+            . gpdata_traffic_number($total / count($counts)) . '</td><td>' . gpdata_traffic_share($total, $all) . "</td></tr>\n";
     }
     $dates = array_keys($days);
     $from = $dates[0];
@@ -147,15 +145,15 @@ function gpdata_traffic_chart(string $title, array $days, array $series, string 
             <div class="legend">$legend</div>
             <div class="plot">
               <div class="axis" aria-hidden="true"><span>$top</span><span>$half</span><span>0</span></div>
-              <div class="bars$dense" tabindex="0" role="img" aria-label="$title, from $from to $to. The numbers are in the table below.">$bars</div>
+              <div class="bars$dense" tabindex="0" role="img" aria-label="$title, from $from to $to. The arrow keys read out each day; the totals are in the table below.">$bars</div>
               <div class="tip" role="status" hidden></div>
             </div>
             <div class="dates" aria-hidden="true"><span>$from</span><span>$to</span></div>
           </div>
           <details>
-            <summary>Numbers by day</summary>
+            <summary>Totals for $from to $to</summary>
             <div class="scroll"><table class="numbers">
-              <tr><th>Day (UTC)</th>$heads<th>$shareLabel</th></tr>
+              <tr><th></th><th>Total</th><th>Per day</th><th>Share</th></tr>
         $rows    </table></div>
           </details>
 
@@ -207,9 +205,7 @@ function gpdata_traffic_section(string $file): string
         $sum = fn(string $k) => array_sum(array_column($week, $k));
         $all = $sum('gp') + $sum('tle');
         $formatTiles = gpdata_traffic_tile('Downloads in a GP format', gpdata_traffic_share($sum('gp'), $all))
-            . gpdata_traffic_tile('Downloads using the new file names', gpdata_traffic_share($sum('new'), $sum('gp') + $sum('tle') + $sum('other')))
-            . ($redirects ? gpdata_traffic_tile('In a GP format, with redirected downloads',
-                gpdata_traffic_share($sum('served_gp'), $sum('served_gp') + $sum('served_tle'))) : '');
+            . gpdata_traffic_tile('Downloads using the new file names', gpdata_traffic_share($sum('new'), $sum('gp') + $sum('tle') + $sum('other')));
         $formatPeriod = gpdata_traffic_period($week);
         $note = $redirects ? ' Redirected downloads are left out of the chart, because nearly all of them are TLE.' : '';
         $chart = gpdata_traffic_chart($redirects ? 'Direct downloads per day from orbdata.amsat.org, by format'

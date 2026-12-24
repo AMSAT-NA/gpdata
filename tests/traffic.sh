@@ -28,8 +28,10 @@ echo '{"days": {"2026-12-21": {"legacy": 30000, "orbdata": 0}, "2026-12-22": {"l
     "orbdata.amsat.org/gpdata/AMSAT-GeneralPerturbations.tle": 300, "orbdata.amsat.org/gpdata/AMSAT-SatPC32.xml": 300}}}}' \
     | web sh -c "cat > $FILE"
 has yes "$SECTION" "chart with counts"
-has yes '<tr><td>2026-12-22</td><td>1,500</td><td>26,800</td><td>5%</td></tr>' "the day's numbers are in the table"
-has yes '<tr><td>2026-12-22</td><td>300</td><td>1,200</td><td>20%</td></tr>' "the day's formats are in the table"
+has yes 'data-tip="2026-12-22|Direct to orbdata.amsat.org: 1,500|Via legacy servers: 26,800|Moved: 5%"' "the day's numbers are on its bar"
+has yes '<summary>Totals for 2026-12-21 to 2026-12-22</summary>' "the table names the chart's period"
+has yes '<tr><td>Via legacy servers</td><td>56,800</td><td>28,400</td><td>97%</td></tr>' "totals for the period"
+has yes 'data-tip="2026-12-22|GP: 300|TLE: 1,200|GP share: 20%"' "the day's formats are on its bar"
 has yes 'using the new file names</div><div class="value">40%</div>' "share of the new file names"
 has no 'edirected downloads' "nothing about redirects before there are any"
 
@@ -38,9 +40,8 @@ echo '{"days": {"2026-12-22": {"legacy": 0, "redirected": 20000, "followed": 190
     "orbdata.amsat.org/tle/current/nasabare.txt": 400, "orbdata.amsat.org/gpdata/AMSAT-SatPC32.xml": 600},
     "followed_files": {"orbdata.amsat.org/tle/current/nasabare.txt": 19000}}}}' \
     | web sh -c "cat > $FILE"
-has yes '<tr><td>2026-12-22</td><td>1,000</td><td>20,000</td><td>5%</td></tr>' "redirected downloads count as via legacy"
-has yes '<tr><td>2026-12-22</td><td>600</td><td>400</td><td>60%</td></tr>' "formats of the direct downloads"
-has yes 'with redirected downloads</div><div class="value">3%</div>' "formats of all orbdata downloads"
+has yes '<tr><td>Via legacy servers</td><td>20,000</td><td>20,000</td><td>95%</td></tr>' "redirected downloads count as via legacy"
+has yes '<tr><td>GP</td><td>600</td><td>600</td><td>60%</td></tr>' "formats of the direct downloads"
 S=$(curl -s -o /dev/null -w '%{http_code}' "$B/traffic.json")
 if [ "$S" = 404 ]; then echo "ok   the state file is not served"; else echo "FAIL /traffic.json: $S"; fail=1; fi
 

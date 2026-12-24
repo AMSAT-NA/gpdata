@@ -156,6 +156,8 @@ totals, `lib/traffic.php` draws the last 90 days from them.
   which is `redirected` plus what they still serve themselves. The format
   part mentions redirects only once there are any.
 - Otherwise only answers with status 200, 206 or 304 count.
+- Under each chart is a table of totals for the days it shows, not a list
+  of days (Matt, 2026-12-24); a day's numbers are on its bar.
 - **Only daily totals**, by server and file, are requested, stored and shown. Don't add
   anything about clients (addresses, user agents, countries).
 - **`traffic.json` is the only copy** of days older than Cloudflare's 31.

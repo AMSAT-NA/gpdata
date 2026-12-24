@@ -162,7 +162,7 @@ i.tle { background: var(--tle); }
   background: var(--card); border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 2px 8px rgba(0, 0, 0, .2);
 }
 .dates { display: flex; justify-content: space-between; margin: .3rem 0 0 3rem; color: var(--muted); font-size: .8rem; }
-.scroll { max-height: 20rem; overflow: auto; }
+.scroll { overflow-x: auto; }
 .numbers { font-variant-numeric: tabular-nums; }
 .numbers td { white-space: nowrap; }
 #statistics .status { margin-top: .5rem; }
@@ -201,11 +201,12 @@ footer .small a { color: inherit; display: inline-block; padding: .3rem 0; }
   details ul { padding-left: 1.1rem; }
   details li { margin: .5rem 0; }
   .button { display: block; text-align: center; padding: .75rem 1rem; }
-  /* The numbers by day stay a table. */
-  .numbers { display: table; }
+  /* The totals stay a table. */
+  .numbers { display: table; font-size: .82rem; }
   .numbers tbody { display: table-row-group; }
   .numbers tr, .numbers tr:first-child { display: table-row; }
-  .numbers td { display: table-cell; padding: .4rem .5rem; border-top: 1px solid var(--line); }
+  .numbers th { padding: .4rem .25rem; }
+  .numbers td { display: table-cell; padding: .4rem .25rem; white-space: normal; font-weight: 400; border-top: 1px solid var(--line); }
 }
 </style>
 </head>
