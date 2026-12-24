@@ -140,8 +140,19 @@ totals, `lib/traffic.php` draws the last 90 days from them.
   downloads a day it would hide everything else. `traffic.json` has the
   count of every file on every server (`files`), so other splits can be
   drawn later. Days counted before this were counted again.
-- Only answers with status 200, 206 or 304 count. Redirects would count
-  the same client twice.
+- **Redirected** (Matt, 2026-12-24): the legacy servers will redirect to
+  orbdata with a 308, and then everything is served by orbdata. Those 308s
+  are counted by the server and file first asked for (`redirected`). The
+  redirects must add `?from=legacy` to the address (orbdata ignores it), so
+  that orbdata's own count can leave those clients out (`orbdata`) and
+  count them apart (`followed`). Only direct downloads count as moved: the
+  others still use the old address. `followed` well below `redirected`
+  means programs are failing on the redirect. Subtracting the 308s instead
+  doesn't work: a few percent that don't follow, or sampling error, is more
+  than all the direct downloads. For another status or mark, change
+  `REDIRECTED` or `MARK` in `jobs/traffic.py`. The page mentions redirects
+  only once there are any.
+- Otherwise only answers with status 200, 206 or 304 count.
 - **Only daily totals**, by server and file, are requested, stored and shown. Don't add
   anything about clients (addresses, user agents, countries).
 - **`traffic.json` is the only copy** of days older than Cloudflare's 31.

@@ -58,4 +58,5 @@ CHANGE LOG:
     - Landing page: the download chart's section is now called Server
       Statistics, with a shorter text. (Issue #36, PR #37)
     - Server Statistics: a second chart shows downloads from
-      orbdata.amsat.org in the GP formats and as TLE. (Issue #38, PR #39)
+      orbdata.amsat.org in the GP formats and as TLE. Downloads redirected
+      from the legacy servers will be shown apart. (Issue #38, PR #39)
