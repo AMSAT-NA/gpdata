@@ -138,7 +138,8 @@ totals, `lib/traffic.php` draws the last 90 days from them.
   first run, then 2.
 - **Legacy** is the current elements on `www.amsat.org`: `/tle/current/`,
   `/tle/dailytle.txt`, `/tle/daily-bulletin.txt` and
-  `/amsat/ftp/keps/current/`. `/tle/historical/` is left out: it has no
+  `/amsat/ftp/keps/current/` (an old folder that gets no copy here and will
+  stop working; Matt, 2026-12-24). `/tle/historical/` is left out: it has no
   copy here, so nobody can move away from it. Also `/gpdata/` and `/tle/`
   on `newark192.amsat.org`, which has been behind Cloudflare only since
   about 2026-12-24, so earlier days leave it out.
@@ -147,7 +148,8 @@ totals, `lib/traffic.php` draws the last 90 days from them.
   and `health.php` (polled by Uptime Kuma) aren't downloads.
 - **Formats** (second chart, orbdata only, two lines because stacked bars
   were misread; Matt, 2026-12-24): GP is the
-  JSON, KVN and XML files, TLE is `.tle` and the `.txt` files. Moving off
+  JSON, KVN and XML files, TLE is `.tle` and the `.txt` files, `nasa.all` and
+  `amsat.pdb`. Moving off
   TLE is a separate change from moving off the legacy servers, so it has
   its own chart. New file names are `/gpdata/AMSAT-*`. The legacy servers
   aren't in it: www.amsat.org has TLE files only, and with about 100,000
@@ -156,19 +158,24 @@ totals, `lib/traffic.php` draws the last 90 days from them.
   drawn later. Days counted before this were counted again.
 - **Redirected** (Matt, 2026-12-24): the legacy servers will redirect to
   orbdata with a 308 or 301 (not decided; both count), and then everything
-  is served by orbdata. Those redirects are counted by the server and file first asked for (`redirected`). The
-  redirects must add `?from=legacy` to the address (orbdata ignores it), so
-  that orbdata's own count can leave those clients out (`orbdata`) and
-  count them apart (`followed`). Only direct downloads count as moved: the
-  others still use the old address. `followed` well below `redirected`
-  means programs are failing on the redirect. Subtracting the redirects instead
-  doesn't work: a few percent that don't follow, or sampling error, is more
-  than all the direct downloads. `amsat.org` is left out of `redirected`: it
-  redirects to www, which is counted. For another status or mark, change
-  `REDIRECTED` or `MARK` in `jobs/traffic.py`. The chart
-  has two categories (Matt, 2026-12-24): direct, and via the legacy servers,
-  which is `redirected` plus what they still serve themselves. The format
-  part mentions redirects only once there are any.
+  is served by orbdata. Those redirects are counted by the server and file
+  first asked for (`redirected`), and count as via the legacy servers: these
+  users still have the old address. Matt doesn't want a mark on the
+  redirected addresses, so orbdata can't tell who was redirected.
+  `lib/traffic.php` takes the redirects off orbdata's file of the same name;
+  when they are most of that file's downloads, none of it counts as direct,
+  because sampling error on 100,000 redirects is more than all the direct
+  downloads. So direct users of an old name such as `nasabare.txt` on
+  orbdata aren't seen any more once it is redirected to. The page doesn't explain this (Matt, 2026-12-24:
+  users won't care). The redirects keep the file names and folders (Matt,
+  2026-12-24); one that led to a new name
+  (`AMSAT-GeneralPerturbations.tle`) would count as direct.
+- The legacy servers have redirects of their own, about 100 to 200 a day;
+  `gpdata_traffic_redirects()` leaves them out. `amsat.org` isn't counted in
+  `redirected`: it redirects to www, which is. For another status, change
+  `REDIRECTED` in `jobs/traffic.py`.
+- The first chart has two categories (Matt, 2026-12-24): direct, and via the
+  legacy servers, which is `redirected` plus what they still serve.
 - Otherwise only answers with status 200, 206 or 304 count.
 - Under each chart is a table of totals for the days it shows, not a list
   of days (Matt, 2026-12-24); a day's numbers are on its bar.

@@ -11,9 +11,10 @@ const GPDATA_TRAFFIC_SHOWN = 90;
 
 /**
  * Downloads by date, oldest first. "orbdata" is what was asked for there
- * directly, without the redirected clients it also served.
+ * directly, without the redirected clients it also served; "formats" is the
+ * same by format, and "served" is everything orbdata served.
  *
- * @return array<string, array{legacy: int, redirected: int, orbdata: int, formats: ?array}>
+ * @return array<string, array{legacy: int, redirected: int, orbdata: int, formats: ?array, served: ?array}>
  */
 function gpdata_traffic_days(string $file): array
 {
@@ -23,20 +24,56 @@ function gpdata_traffic_days(string $file): array
         if (!preg_match('/^\d{4}-\d\d-\d\d$/', (string) $date) || !is_int($n['legacy'] ?? null) || !is_int($n['orbdata'] ?? null)) {
             continue;
         }
-        $redirected = is_int($n['redirected'] ?? null) ? $n['redirected'] : 0;
-        $followed = is_int($n['followed'] ?? null) ? $n['followed'] : 0;
-        $day = ['legacy' => $n['legacy'], 'redirected' => $redirected, 'orbdata' => $n['orbdata'], 'formats' => null];
-        if ($redirected > 0 && $followed === 0) {
-            // The redirects lack their mark, so the redirected clients look
-            // like direct ones. Take them off; the formats can't be told.
-            $day['orbdata'] = max(0, $n['orbdata'] - $redirected);
-        } elseif (is_array($n['files'] ?? null)) {
-            $day['formats'] = gpdata_traffic_by_format($n['files']);
+        $day = ['legacy' => $n['legacy'], 'redirected' => 0, 'orbdata' => $n['orbdata'], 'formats' => null, 'served' => null];
+        // Days counted before 2026-12-24 have totals only, and no redirects.
+        if (is_array($n['files'] ?? null)) {
+            $redirects = gpdata_traffic_redirects($n['files'], is_array($n['redirected_files'] ?? null) ? $n['redirected_files'] : []);
+            $day['redirected'] = array_sum($redirects);
+            $day['served'] = gpdata_traffic_by_format($n['files']);
+            $day['formats'] = gpdata_traffic_by_format(gpdata_traffic_direct($n['files'], $redirects));
+            $day['orbdata'] = $day['formats']['gp'] + $day['formats']['tle'] + $day['formats']['other'];
         }
         $days[$date] = $day;
     }
     ksort($days);
     return array_slice($days, -GPDATA_TRAFFIC_SHOWN, null, true);
+}
+
+/**
+ * Redirects of files to orbdata, by file name. The legacy servers also have
+ * redirects of their own, such as a directory without its slash: a hundred
+ * or so a day. Those aren't files, or are rare for a file that is served.
+ *
+ * @return array<string, int>
+ */
+function gpdata_traffic_redirects(array $files, array $redirected): array
+{
+    $names = [];
+    foreach ($redirected as $file => $n) {
+        $name = basename((string) $file);
+        $served = is_int($files[$file] ?? null) ? $files[$file] : 0;
+        if (is_int($n) && str_contains($name, '.') && $n >= 0.01 * ($n + $served)) {
+            $names[$name] = ($names[$name] ?? 0) + $n;
+        }
+    }
+    return $names;
+}
+
+/**
+ * $files without the redirected downloads, which look the same as direct
+ * ones. A redirect leads to a file of the same name, so take them off that
+ * one. If they are most of its downloads, none count as direct: what is left
+ * would only be sampling error and clients that didn't follow.
+ */
+function gpdata_traffic_direct(array $files, array $redirects): array
+{
+    foreach ($files as $file => $n) {
+        $r = $redirects[basename((string) $file)] ?? 0;
+        if ($r > 0 && is_int($n)) {
+            $files[$file] = 2 * $r >= $n ? 0 : $n - $r;
+        }
+    }
+    return $files;
 }
 
 /**
@@ -55,7 +92,7 @@ function gpdata_traffic_by_format(array $files): array
         }
         $format = match (strtolower(pathinfo($path, PATHINFO_EXTENSION))) {
             'json', 'kvn', 'xml' => 'gp',
-            'tle', 'txt' => 'tle',
+            'tle', 'txt', 'all', 'pdb' => 'tle',
             default => 'other',
         };
         $sum[$format] += $n;
@@ -218,16 +255,17 @@ function gpdata_traffic_section(string $file): string
         $week = array_slice($formatDays, -7, null, true);
         $sum = fn(string $k) => array_sum(array_column($week, $k));
         $all = $sum('gp') + $sum('tle');
-        $formatTiles = gpdata_traffic_tile('Downloads in a GP format', gpdata_traffic_share($sum('gp'), $all))
-            . gpdata_traffic_tile('Downloads using the new file names', gpdata_traffic_share($sum('new'), $sum('gp') + $sum('tle') + $sum('other')));
+        $servedWeek = array_column(array_intersect_key($days, $week), 'served');
+        $served = fn(string $k) => array_sum(array_column($servedWeek, $k));
+        $formatTiles = gpdata_traffic_tile($redirects ? 'Direct downloads in a GP format' : 'Downloads in a GP format', gpdata_traffic_share($sum('gp'), $all))
+            . gpdata_traffic_tile('Downloads using the new file names', gpdata_traffic_share($served('new'), $served('gp') + $served('tle') + $served('other')));
         $formatPeriod = gpdata_traffic_period($week);
-        $note = $redirects ? ' Redirected downloads are left out of the chart, because nearly all of them are TLE.' : '';
         $chart = gpdata_traffic_chart($redirects ? 'Direct downloads per day from orbdata.amsat.org, by format'
             : 'Downloads per day from orbdata.amsat.org, by format', $formatDays, ['gp' => 'GP', 'tle' => 'TLE'], 'GP percentage of total', true);
         $formats = <<<HTML
               <h3>GP and TLE formats</h3>
               <p>TLE is the legacy format, and has no room for catalog numbers above 69999. The GP formats
-              (JSON, KVN, and XML) do.$note</p>
+              (JSON, KVN, and XML) do.</p>
               <div class="chart-title">$formatPeriod</div>
               <div class="status">
               $formatTiles
