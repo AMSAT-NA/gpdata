@@ -2,7 +2,7 @@
 (www.amsat.org, newark192) and at orbdata.amsat.org, for the chart on the landing page.
 
 Asks Cloudflare's GraphQL Analytics API for each complete UTC day and adds
-the totals to $GPDATA_STATE_DIR/traffic.json, which lib/traffic.php reads.
+the totals, and the count of each file, to $GPDATA_STATE_DIR/traffic.json, which lib/traffic.php reads.
 Cloudflare keeps about 31 days; the file keeps every day it has seen, so
 don't delete it. Only daily totals are asked for or stored, nothing about
 the clients.
@@ -56,8 +56,14 @@ query ($zone: string!, $legacy: ZoneHttpRequestsAdaptiveGroupsFilter_InputObject
        $orbdata: ZoneHttpRequestsAdaptiveGroupsFilter_InputObject!) {
   viewer {
     zones(filter: {zoneTag: $zone}) {
-      legacy: httpRequestsAdaptiveGroups(limit: 1, filter: $legacy) { count }
-      orbdata: httpRequestsAdaptiveGroups(limit: 1, filter: $orbdata) { count }
+      legacy: httpRequestsAdaptiveGroups(limit: 1000, orderBy: [count_DESC], filter: $legacy) {
+        count
+        dimensions { clientRequestHTTPHost clientRequestPath }
+      }
+      orbdata: httpRequestsAdaptiveGroups(limit: 1000, orderBy: [count_DESC], filter: $orbdata) {
+        count
+        dimensions { clientRequestHTTPHost clientRequestPath }
+      }
     }
   }
 }
@@ -88,7 +94,7 @@ def post(token, body):
 
 
 def count_day(token, zone, day):
-    """{"legacy": n, "orbdata": n} for one UTC day."""
+    """{"legacy": n, "orbdata": n, "files": {"host/path": n}} for one UTC day."""
     common = {
         "datetime_geq": f"{day}T00:00:00Z",
         "datetime_lt": f"{day + timedelta(days=1)}T00:00:00Z",
@@ -108,7 +114,12 @@ def count_day(token, zone, day):
     try:
         found = answer["data"]["viewer"]["zones"][0]
         # No group at all means no requests.
-        return {k: sum(int(g["count"]) for g in found[k]) for k in ("legacy", "orbdata")}
+        counts = {k: sum(int(g["count"]) for g in found[k]) for k in ("legacy", "orbdata")}
+        files = {}
+        for group in found["legacy"] + found["orbdata"]:
+            where = group["dimensions"]
+            files[where["clientRequestHTTPHost"] + where["clientRequestPath"]] = int(group["count"])
+        return {**counts, "files": files}
     except (KeyError, IndexError, TypeError) as e:
         raise TrafficError("no zone in the answer: check the zone ID and the token's zone") from e
 
@@ -142,7 +153,9 @@ def update(path, token, zone, today: date):
     try:
         for back in range(BACKFILL_DAYS, 0, -1):
             day = today - timedelta(days=back)
-            if str(day) in days and back > RECOUNT_DAYS:
+            # Days counted before 2026-12-24 have no "files": count them again
+            # while Cloudflare still has them.
+            if "files" in days.get(str(day), {}) and back > RECOUNT_DAYS:
                 continue
             days[str(day)] = count_day(token, zone, day)
             fetched += 1

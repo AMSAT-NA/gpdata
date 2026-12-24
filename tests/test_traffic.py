@@ -15,9 +15,15 @@ import traffic  # noqa: E402
 TODAY = date(2026, 12, 23)
 
 
+NASABARE = "/tle/current/nasabare.txt"
+JSON = "/gpdata/AMSAT-GeneralPerturbations.json"
+
+
 def answer(legacy, orbdata):
-    groups = lambda n: [{"count": n}] if n else []  # noqa: E731
-    return {"data": {"viewer": {"zones": [{"legacy": groups(legacy), "orbdata": groups(orbdata)}]}},
+    def groups(host, path, n):
+        return [{"count": n, "dimensions": {"clientRequestHTTPHost": host, "clientRequestPath": path}}] if n else []
+    return {"data": {"viewer": {"zones": [{"legacy": groups("www.amsat.org", NASABARE, legacy),
+                                           "orbdata": groups("orbdata.amsat.org", JSON, orbdata)}]}},
             "errors": None}
 
 
@@ -36,7 +42,8 @@ class TrafficTest(unittest.TestCase):
             self.assertEqual(traffic.update(self.path, "t", "z", TODAY), 30)
         days = self.days()
         self.assertEqual((min(days), max(days)), ("2026-11-23", "2026-12-22"))
-        self.assertEqual(days["2026-12-22"], {"legacy": 1000, "orbdata": 0})
+        self.assertEqual(days["2026-12-22"], {"legacy": 1000, "orbdata": 0,
+                                              "files": {"www.amsat.org" + NASABARE: 1000}})
         self.assertNotIn("historical", json.dumps(traffic.LEGACY))
         sent = post.call_args.args[1]["variables"]["legacy"]
         self.assertEqual(sent["datetime_geq"], "2026-12-22T00:00:00Z")
@@ -50,7 +57,18 @@ class TrafficTest(unittest.TestCase):
         days = self.days()
         self.assertEqual(len(days), 31)
         self.assertEqual(days["2026-11-23"]["legacy"], 1000)
-        self.assertEqual(days["2026-12-23"], {"legacy": 900, "orbdata": 50})
+        self.assertEqual(days["2026-12-23"], {"legacy": 900, "orbdata": 50,
+                                              "files": {"www.amsat.org" + NASABARE: 900,
+                                                        "orbdata.amsat.org" + JSON: 50}})
+
+    def test_days_without_files_are_counted_again(self):
+        old = {"legacy": 7, "orbdata": 7}
+        traffic.save(self.path, {"2026-10-01": old, "2026-12-01": old})
+        with mock.patch.object(traffic, "post", return_value=answer(1000, 1)):
+            traffic.update(self.path, "t", "z", TODAY)
+        days = self.days()
+        self.assertEqual(days["2026-10-01"], old)  # too old to ask for
+        self.assertIn("files", days["2026-12-01"])
 
     def test_failure_keeps_the_days_already_counted(self):
         answers = [answer(5, 5), {"data": None, "errors": [{"message": "rate limited"}]}]

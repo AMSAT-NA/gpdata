@@ -19,10 +19,18 @@ SECTION='<section id="statistics">'
 
 has no "$SECTION" "no chart without counts"
 
-echo '{"days": {"2026-12-21": {"legacy": 30000, "orbdata": 0}, "2026-12-22": {"legacy": 26789, "orbdata": 1500}}}' \
+FORMATS='<h3>GP and TLE formats</h3>'
+echo '{"days": {"2026-12-21": {"legacy": 30000, "orbdata": 0}}}' | web sh -c "cat > $FILE"
+has no "$FORMATS" "no format chart without counts by file"
+
+echo '{"days": {"2026-12-21": {"legacy": 30000, "orbdata": 0}, "2026-12-22": {"legacy": 26789, "orbdata": 1500, "files": {
+    "www.amsat.org/tle/current/nasabare.txt": 26789, "orbdata.amsat.org/tle/current/nasabare.txt": 900,
+    "orbdata.amsat.org/gpdata/AMSAT-GeneralPerturbations.tle": 300, "orbdata.amsat.org/gpdata/AMSAT-SatPC32.xml": 300}}}}' \
     | web sh -c "cat > $FILE"
 has yes "$SECTION" "chart with counts"
 has yes '<tr><td>2026-12-22</td><td>1,500</td><td>26,800</td><td>5%</td></tr>' "the day's numbers are in the table"
+has yes '<tr><td>2026-12-22</td><td>300</td><td>1,200</td><td>20%</td></tr>' "the day's formats are in the table"
+has yes 'using the new file names</div><div class="value">40%</div>' "share of the new file names"
 S=$(curl -s -o /dev/null -w '%{http_code}' "$B/traffic.json")
 if [ "$S" = 404 ]; then echo "ok   the state file is not served"; else echo "FAIL /traffic.json: $S"; fail=1; fi
 

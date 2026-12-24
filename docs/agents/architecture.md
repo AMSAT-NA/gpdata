@@ -132,9 +132,17 @@ totals, `lib/traffic.php` draws the last 90 days from them.
 - **New** is everything under `/gpdata/` and `/tle/` on
   `orbdata.amsat.org`, including the deprecated names. The landing page
   and `health.php` (polled by Uptime Kuma) aren't downloads.
+- **Formats** (second chart, orbdata only; Matt, 2026-12-24): GP is the
+  JSON, KVN and XML files, TLE is `.tle` and the `.txt` files. Moving off
+  TLE is a separate change from moving off the legacy servers, so it has
+  its own chart. New file names are `/gpdata/AMSAT-*`. The legacy servers
+  aren't in it: www.amsat.org has TLE files only, and with about 100,000
+  downloads a day it would hide everything else. `traffic.json` has the
+  count of every file on every server (`files`), so other splits can be
+  drawn later. Days counted before this were counted again.
 - Only answers with status 200, 206 or 304 count. Redirects would count
   the same client twice.
-- **Only daily totals** are requested, stored and shown. Don't add
+- **Only daily totals**, by server and file, are requested, stored and shown. Don't add
   anything about clients (addresses, user agents, countries).
 - **`traffic.json` is the only copy** of days older than Cloudflare's 31.
   The job never overwrites a file it can't read; repair it or move it away
