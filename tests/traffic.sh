@@ -35,7 +35,7 @@ has yes '<summary>Totals for 2026-12-21 to 2026-12-22</summary>' "the table name
 has yes '<tr><td>Via legacy servers</td><td>56,800</td><td>28,400</td><td>97%</td></tr>' "totals for the period"
 has yes 'data-tip="2026-12-22|GP: 300|TLE: 1,200|GP percentage of total: 20%"' "the day's formats are on its bar"
 has yes 'using the new file names</div><div class="value">40%</div>' "share of the new file names"
-has no 'legacy servers redirect to' "nothing about redirects before there are any"
+has no 'Direct downloads in' "nothing about redirects before there are any"
 
 # The legacy server redirects. orbdata's nasabare.txt is then nearly all
 # redirected clients, and its JSON has a few.

@@ -260,13 +260,12 @@ function gpdata_traffic_section(string $file): string
         $formatTiles = gpdata_traffic_tile($redirects ? 'Direct downloads in a GP format' : 'Downloads in a GP format', gpdata_traffic_share($sum('gp'), $all))
             . gpdata_traffic_tile('Downloads using the new file names', gpdata_traffic_share($served('new'), $served('gp') + $served('tle') + $served('other')));
         $formatPeriod = gpdata_traffic_period($week);
-        $note = $redirects ? ' The chart leaves out files that legacy servers redirect to, because direct downloads of those can\'t be told apart.' : '';
         $chart = gpdata_traffic_chart($redirects ? 'Direct downloads per day from orbdata.amsat.org, by format'
             : 'Downloads per day from orbdata.amsat.org, by format', $formatDays, ['gp' => 'GP', 'tle' => 'TLE'], 'GP percentage of total', true);
         $formats = <<<HTML
               <h3>GP and TLE formats</h3>
               <p>TLE is the legacy format, and has no room for catalog numbers above 69999. The GP formats
-              (JSON, KVN, and XML) do.$note</p>
+              (JSON, KVN, and XML) do.</p>
               <div class="chart-title">$formatPeriod</div>
               <div class="status">
               $formatTiles

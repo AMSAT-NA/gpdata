@@ -151,8 +151,9 @@ totals, `lib/traffic.php` draws the last 90 days from them.
   when they are most of that file's downloads, none of it counts as direct,
   because sampling error on 100,000 redirects is more than all the direct
   downloads. So direct users of an old name such as `nasabare.txt` on
-  orbdata aren't seen any more once it is redirected to. **A redirect must
-  keep the file name**: one that leads to a new name
+  orbdata aren't seen any more once it is redirected to. The page doesn't explain this (Matt, 2026-12-24:
+  users won't care). The redirects keep the file names and folders (Matt,
+  2026-12-24); one that led to a new name
   (`AMSAT-GeneralPerturbations.tle`) would count as direct.
 - The legacy servers have redirects of their own, about 100 to 200 a day;
   `gpdata_traffic_redirects()` leaves them out. `amsat.org` isn't counted in
