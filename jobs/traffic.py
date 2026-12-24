@@ -29,10 +29,10 @@ RECOUNT_DAYS = 2
 # Redirects and errors aren't downloads (and a redirected client would be
 # counted twice). 304 is a client checking a copy it already has.
 DOWNLOADED = [200, 206, 304]
-# What a legacy server answers when it sends a client on to orbdata. Not 301:
-# that is also how http becomes https and amsat.org becomes www. If the
-# redirects get another status, change it here.
-REDIRECTED = 308
+# What a legacy server answers when it sends a client on to orbdata. If the
+# legacy hosts ever redirect these files for another reason (http to https),
+# that would be counted too.
+REDIRECTED = [301, 308]
 # The redirects add ?from=legacy to the address, so that the clients they
 # bring can be told from those that ask orbdata directly.
 MARK = "%from=legacy%"
@@ -138,7 +138,9 @@ def count_day(token, zone, day):
         "variables": {
             "zone": zone,
             "legacy": {**downloaded, **LEGACY},
-            "redirected": {**common, "edgeResponseStatus": REDIRECTED, **LEGACY},
+            # Without amsat.org, which redirects to www and is counted there.
+            "redirected": {**common, "edgeResponseStatus_in": REDIRECTED,
+                           "clientRequestHTTPHost_in": ["www.amsat.org", NEWARK], **LEGACY},
             "followed": {**downloaded, **ORBDATA, "clientRequestQuery_like": MARK},
             "orbdata": {**downloaded, **ORBDATA, "clientRequestQuery_notlike": MARK},
         },

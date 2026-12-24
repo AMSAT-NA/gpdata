@@ -141,15 +141,16 @@ totals, `lib/traffic.php` draws the last 90 days from them.
   count of every file on every server (`files`), so other splits can be
   drawn later. Days counted before this were counted again.
 - **Redirected** (Matt, 2026-12-24): the legacy servers will redirect to
-  orbdata with a 308, and then everything is served by orbdata. Those 308s
-  are counted by the server and file first asked for (`redirected`). The
+  orbdata with a 308 or 301 (not decided; both count), and then everything
+  is served by orbdata. Those redirects are counted by the server and file first asked for (`redirected`). The
   redirects must add `?from=legacy` to the address (orbdata ignores it), so
   that orbdata's own count can leave those clients out (`orbdata`) and
   count them apart (`followed`). Only direct downloads count as moved: the
   others still use the old address. `followed` well below `redirected`
-  means programs are failing on the redirect. Subtracting the 308s instead
+  means programs are failing on the redirect. Subtracting the redirects instead
   doesn't work: a few percent that don't follow, or sampling error, is more
-  than all the direct downloads. For another status or mark, change
+  than all the direct downloads. `amsat.org` is left out of `redirected`: it
+  redirects to www, which is counted. For another status or mark, change
   `REDIRECTED` or `MARK` in `jobs/traffic.py`. The page mentions redirects
   only once there are any.
 - Otherwise only answers with status 200, 206 or 304 count.

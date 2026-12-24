@@ -73,7 +73,8 @@ class TrafficTest(unittest.TestCase):
         self.assertEqual(day["followed_files"], {"orbdata.amsat.org" + NASABARE: 970})
         self.assertEqual(day["files"], {"orbdata.amsat.org" + JSON: 50})
         sent = post.call_args.args[1]["variables"]
-        self.assertEqual(sent["redirected"]["edgeResponseStatus"], 308)
+        self.assertEqual(sent["redirected"]["edgeResponseStatus_in"], [301, 308])
+        self.assertNotIn("amsat.org", sent["redirected"]["clientRequestHTTPHost_in"])
         self.assertEqual(sent["redirected"]["OR"], traffic.LEGACY["OR"])
         self.assertEqual(sent["followed"]["clientRequestQuery_like"], sent["orbdata"]["clientRequestQuery_notlike"])
         self.assertNotIn(308, sent["legacy"]["edgeResponseStatus_in"])
