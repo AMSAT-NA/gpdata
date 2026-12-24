@@ -79,13 +79,13 @@ $h = fn(string $s): string => htmlspecialchars($s, ENT_QUOTES);
 :root {
   --bg: #f6f7f9; --card: #ffffff; --text: #1d2330; --muted: #5b6475;
   --line: #dfe3ea; --accent: #0b5cad; --code: #eef1f6;
-  --legacy: #8793a8; --tle: #7fb0e0;
+  --legacy: #8793a8;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #11151c; --card: #1a2029; --text: #e6e9ef; --muted: #9aa3b2;
     --line: #2c3440; --accent: #6db3ff; --code: #232b36;
-    --legacy: #64718a; --tle: #38699c;
+    --legacy: #64718a;
   }
 }
 * { box-sizing: border-box; }
@@ -137,24 +137,28 @@ td code { white-space: nowrap; }
 .chart-title { font-weight: 600; margin-top: 1rem; }
 .legend { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin: .25rem 0 1rem; color: var(--muted); font-size: .9rem; }
 .legend i { display: inline-block; width: .75rem; height: .75rem; border-radius: 3px; margin-right: .4rem; }
-i.orbdata, i.gp { background: var(--accent); }
-i.via { background: var(--legacy); }
-i.tle { background: var(--tle); }
+i.orbdata, .gp { background: var(--accent); stroke: var(--accent); }
+i.via, .tle { background: var(--legacy); stroke: var(--legacy); }
 .plot { position: relative; display: flex; gap: .5rem; }
 .axis {
   display: flex; flex-direction: column; justify-content: space-between; text-align: right;
   margin: -.6rem 0; color: var(--muted); font-size: .8rem; line-height: 1.2rem; font-variant-numeric: tabular-nums;
 }
+.area { flex: 1; min-width: 0; position: relative; height: 200px; }
+.area svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.area polyline { fill: none; stroke-width: 2px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .bars {
-  flex: 1; min-width: 0; display: flex; height: 200px; border-bottom: 1px solid var(--muted);
+  flex: 1; min-width: 0; display: flex; height: 100%; border-bottom: 1px solid var(--muted);
   background: linear-gradient(var(--line), var(--line)) 0 0 / 100% 1px no-repeat,
               linear-gradient(var(--line), var(--line)) 0 50% / 100% 1px no-repeat;
 }
-.day { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding: 0 1px; }
+.day { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding: 0 1px; }
 .dense .day { padding: 0 .5px; }
 .day i { width: 100%; max-width: 24px; flex: none; min-height: 1px; }
 .day i:first-child { border-radius: 4px 4px 0 0; }
-.day i + i { border-top: 2px solid var(--card); min-height: 3px; }
+.day i + i { min-height: 2px; }
+.day b { position: absolute; width: 8px; height: 8px; margin-bottom: -4px; border-radius: 50%; }
+.dense .day:not(.on) b { display: none; }
 .dense .day i:first-child { border-radius: 1px 1px 0 0; }
 .day.on i { filter: brightness(1.2); }
 .tip {

@@ -132,7 +132,8 @@ totals, `lib/traffic.php` draws the last 90 days from them.
 - **New** is everything under `/gpdata/` and `/tle/` on
   `orbdata.amsat.org`, including the deprecated names. The landing page
   and `health.php` (polled by Uptime Kuma) aren't downloads.
-- **Formats** (second chart, orbdata only; Matt, 2026-12-24): GP is the
+- **Formats** (second chart, orbdata only, two lines because stacked bars
+  were misread; Matt, 2026-12-24): GP is the
   JSON, KVN and XML files, TLE is `.tle` and the `.txt` files. Moving off
   TLE is a separate change from moving off the legacy servers, so it has
   its own chart. New file names are `/gpdata/AMSAT-*`. The legacy servers

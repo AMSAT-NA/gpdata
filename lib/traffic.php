@@ -100,17 +100,20 @@ function gpdata_traffic_scale(int $max): int
 }
 
 /**
- * Stacked bars by day, and a table of the totals for the days they cover.
+ * Stacked bars by day, or a line for each series, and a table of the totals for the days they cover.
  *
  * @param array<string, array<string, mixed>> $days  counts by series, by date
  * @param array<string, string> $series  labels by key, from the bottom up
  * @param string $shareLabel  what the first one's share of the day is called
+ * @param bool $lines  lines, to compare the series; bars show their sum
  */
-function gpdata_traffic_chart(string $title, array $days, array $series, string $shareLabel): string
+function gpdata_traffic_chart(string $title, array $days, array $series, string $shareLabel, bool $lines = false): string
 {
     $counts = array_map(fn($d) => array_map(fn($k) => $d[$k], array_combine(array_keys($series), array_keys($series))), $days);
-    $scale = gpdata_traffic_scale(max(array_map('array_sum', $counts)));
+    $scale = gpdata_traffic_scale(max(array_map($lines ? 'max' : 'array_sum', $counts)));
     $bars = '';
+    $points = array_fill_keys(array_keys($series), '');
+    $x = 50 / count($counts);
     foreach ($counts as $date => $d) {
         $share = gpdata_traffic_share(reset($d), array_sum($d));
         $segments = '';
@@ -118,11 +121,22 @@ function gpdata_traffic_chart(string $title, array $days, array $series, string 
         foreach ($d as $k => $n) {
             $text = gpdata_traffic_number($n);
             $tip .= "|$series[$k]: $text";
-            if ($n > 0) {
+            if ($lines) {
+                $points[$k] .= sprintf('%.3f,%.3f ', $x, 100 - 100 * $n / $scale);
+                $segments .= sprintf('<b class="%s" style="bottom:%.3f%%"></b>', $k, 100 * $n / $scale);
+            } elseif ($n > 0) {
                 $segments = sprintf('<i class="%s" style="height:%.3f%%"></i>', $k, 100 * $n / $scale) . $segments;
             }
         }
         $bars .= "<div class=\"day\" data-tip=\"$tip|$shareLabel: $share\">$segments</div>";
+        $x += 100 / count($counts);
+    }
+    $svg = '';
+    if ($lines) {
+        foreach ($points as $k => $p) {
+            $svg .= "<polyline class=\"$k\" points=\"" . rtrim($p) . '"/>';
+        }
+        $svg = "<svg viewBox=\"0 0 100 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\">$svg</svg>";
     }
     $legend = $rows = '';
     $all = array_sum(array_map('array_sum', $counts));
@@ -145,7 +159,7 @@ function gpdata_traffic_chart(string $title, array $days, array $series, string 
             <div class="legend">$legend</div>
             <div class="plot">
               <div class="axis" aria-hidden="true"><span>$top</span><span>$half</span><span>0</span></div>
-              <div class="bars$dense" tabindex="0" role="img" aria-label="$title, from $from to $to. The arrow keys read out each day; the totals are in the table below.">$bars</div>
+              <div class="area">$svg<div class="bars$dense" tabindex="0" role="img" aria-label="$title, from $from to $to. The arrow keys read out each day; the totals are in the table below.">$bars</div></div>
               <div class="tip" role="status" hidden></div>
             </div>
             <div class="dates" aria-hidden="true"><span>$from</span><span>$to</span></div>
@@ -209,7 +223,7 @@ function gpdata_traffic_section(string $file): string
         $formatPeriod = gpdata_traffic_period($week);
         $note = $redirects ? ' Redirected downloads are left out of the chart, because nearly all of them are TLE.' : '';
         $chart = gpdata_traffic_chart($redirects ? 'Direct downloads per day from orbdata.amsat.org, by format'
-            : 'Downloads per day from orbdata.amsat.org, by format', $formatDays, ['gp' => 'GP', 'tle' => 'TLE'], 'GP percentage of total');
+            : 'Downloads per day from orbdata.amsat.org, by format', $formatDays, ['gp' => 'GP', 'tle' => 'TLE'], 'GP percentage of total', true);
         $formats = <<<HTML
               <h3>GP and TLE formats</h3>
               <p>TLE is the legacy format, and has no room for catalog numbers above 69999. The GP formats
