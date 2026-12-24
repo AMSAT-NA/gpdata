@@ -39,16 +39,16 @@ clear once downloaded, no `/current/`). Advertise the SatPC32 one with
 `?GROUP` on the end: the server ignores it, SatPC32 takes it as "this is
 XML".
 
-**Legacy addresses.** Every current element file under `/tle/` on
-www.amsat.org, and `/tle/` and `/gpdata/` on newark192.amsat.org, is here
+**Legacy addresses.** The current element files under `/tle/` on
+www.amsat.org, and `/tle/` and `/gpdata/` on newark192.amsat.org, are here
 at the same path, so the legacy servers can redirect by changing only the
 hostname, never the file name (Matt, 2026-12-24). Besides the older names
-below, that is `nasa.all` (the same as `daily-bulletin.txt`) and
-`amsat.pdb` (Palm handhelds, `jobs/tle_pdb.py`) in `/tle/current/`, and
+below, that is `/tle/current/nasa.all` (the same as `daily-bulletin.txt`),
 `/tle/dailytle.txt` and `/tle/daily-bulletin.txt`: symlinks made in the
-`Dockerfile`, as on www.amsat.org, except `amsat.pdb`. Not here, so not to
-be redirected: `/amsat/ftp/keps/`, which is not being kept (Matt,
-2026-12-24), and the archives in `/tle/historical/` and `/tle/hist.bak/`.
+`Dockerfile`, as on www.amsat.org. Not here, so not to be redirected:
+`amsat.pdb` (for Palm handhelds) and `/amsat/ftp/keps/`, which are not
+being kept (Matt, 2026-12-24), and the archives in `/tle/historical/` and
+`/tle/hist.bak/`.
 
 **Plain HTTP.** SatPC32 and other old programs can't use HTTPS (Matt,
 2026-12-23), so `/gpdata/AMSAT-SatPC32.xml`,
