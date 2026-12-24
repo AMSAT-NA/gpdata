@@ -57,3 +57,6 @@ CHANGE LOG:
       servers to orbdata.amsat.org. (Issue #32, PR #33)
     - Landing page: the download chart's section is now called Server
       Statistics, with a shorter text. (Issue #36, PR #37)
+    - The TLE files can be fetched over plain HTTP too, so that programs
+      without HTTPS keep working when the legacy addresses redirect here.
+      (Issue #40, PR #41)
