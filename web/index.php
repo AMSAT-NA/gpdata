@@ -104,6 +104,7 @@ section {
   padding: 1.25rem 1.5rem; margin: 0 0 1.25rem;
 }
 h2 { font-size: 1.2rem; margin: 0 0 .75rem; }
+h3 { font-size: 1.05rem; margin: 1.75rem 0 .5rem; }
 p { margin: .5rem 0; }
 a { color: var(--accent); }
 code { background: var(--code); padding: .1rem .35rem; border-radius: 4px; font-size: .92em; }
@@ -136,23 +137,28 @@ td code { white-space: nowrap; }
 .chart-title { font-weight: 600; margin-top: 1rem; }
 .legend { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin: .25rem 0 1rem; color: var(--muted); font-size: .9rem; }
 .legend i { display: inline-block; width: .75rem; height: .75rem; border-radius: 3px; margin-right: .4rem; }
-i.orbdata { background: var(--accent); }
-i.legacy { background: var(--legacy); }
+i.orbdata, .gp { background: var(--accent); stroke: var(--accent); }
+i.via, .tle { background: var(--legacy); stroke: var(--legacy); }
 .plot { position: relative; display: flex; gap: .5rem; }
 .axis {
   display: flex; flex-direction: column; justify-content: space-between; text-align: right;
   margin: -.6rem 0; color: var(--muted); font-size: .8rem; line-height: 1.2rem; font-variant-numeric: tabular-nums;
 }
+.area { flex: 1; min-width: 0; position: relative; height: 200px; }
+.area svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.area polyline { fill: none; stroke-width: 2px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .bars {
-  flex: 1; min-width: 0; display: flex; height: 200px; border-bottom: 1px solid var(--muted);
+  flex: 1; min-width: 0; display: flex; height: 100%; border-bottom: 1px solid var(--muted);
   background: linear-gradient(var(--line), var(--line)) 0 0 / 100% 1px no-repeat,
               linear-gradient(var(--line), var(--line)) 0 50% / 100% 1px no-repeat;
 }
-.day { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding: 0 1px; }
+.day { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding: 0 1px; }
 .dense .day { padding: 0 .5px; }
 .day i { width: 100%; max-width: 24px; flex: none; min-height: 1px; }
 .day i:first-child { border-radius: 4px 4px 0 0; }
-.day .legacy + .orbdata { border-top: 2px solid var(--card); min-height: 3px; }
+.day i + i { min-height: 2px; }
+.day b { position: absolute; width: 8px; height: 8px; margin-bottom: -4px; border-radius: 50%; }
+.dense .day:not(.on) b { display: none; }
 .dense .day i:first-child { border-radius: 1px 1px 0 0; }
 .day.on i { filter: brightness(1.2); }
 .tip {
@@ -160,7 +166,7 @@ i.legacy { background: var(--legacy); }
   background: var(--card); border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 2px 8px rgba(0, 0, 0, .2);
 }
 .dates { display: flex; justify-content: space-between; margin: .3rem 0 0 3rem; color: var(--muted); font-size: .8rem; }
-.scroll { max-height: 20rem; overflow: auto; }
+.scroll { overflow-x: auto; }
 .numbers { font-variant-numeric: tabular-nums; }
 .numbers td { white-space: nowrap; }
 #statistics .status { margin-top: .5rem; }
@@ -199,11 +205,12 @@ footer .small a { color: inherit; display: inline-block; padding: .3rem 0; }
   details ul { padding-left: 1.1rem; }
   details li { margin: .5rem 0; }
   .button { display: block; text-align: center; padding: .75rem 1rem; }
-  /* The numbers by day stay a table. */
-  .numbers { display: table; }
+  /* The totals stay a table. */
+  .numbers { display: table; font-size: .82rem; }
   .numbers tbody { display: table-row-group; }
   .numbers tr, .numbers tr:first-child { display: table-row; }
-  .numbers td { display: table-cell; padding: .4rem .5rem; border-top: 1px solid var(--line); }
+  .numbers th { padding: .4rem .25rem; font-size: .75rem; }
+  .numbers td { display: table-cell; padding: .4rem .25rem; white-space: normal; font-weight: 400; border-top: 1px solid var(--line); }
 }
 </style>
 </head>

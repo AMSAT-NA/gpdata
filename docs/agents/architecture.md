@@ -132,9 +132,34 @@ totals, `lib/traffic.php` draws the last 90 days from them.
 - **New** is everything under `/gpdata/` and `/tle/` on
   `orbdata.amsat.org`, including the deprecated names. The landing page
   and `health.php` (polled by Uptime Kuma) aren't downloads.
-- Only answers with status 200, 206 or 304 count. Redirects would count
-  the same client twice.
-- **Only daily totals** are requested, stored and shown. Don't add
+- **Formats** (second chart, orbdata only, two lines because stacked bars
+  were misread; Matt, 2026-12-24): GP is the
+  JSON, KVN and XML files, TLE is `.tle` and the `.txt` files. Moving off
+  TLE is a separate change from moving off the legacy servers, so it has
+  its own chart. New file names are `/gpdata/AMSAT-*`. The legacy servers
+  aren't in it: www.amsat.org has TLE files only, and with about 100,000
+  downloads a day it would hide everything else. `traffic.json` has the
+  count of every file on every server (`files`), so other splits can be
+  drawn later. Days counted before this were counted again.
+- **Redirected** (Matt, 2026-12-24): the legacy servers will redirect to
+  orbdata with a 308 or 301 (not decided; both count), and then everything
+  is served by orbdata. Those redirects are counted by the server and file first asked for (`redirected`). The
+  redirects must add `?from=legacy` to the address (orbdata ignores it), so
+  that orbdata's own count can leave those clients out (`orbdata`) and
+  count them apart (`followed`). Only direct downloads count as moved: the
+  others still use the old address. `followed` well below `redirected`
+  means programs are failing on the redirect. Subtracting the redirects instead
+  doesn't work: a few percent that don't follow, or sampling error, is more
+  than all the direct downloads. `amsat.org` is left out of `redirected`: it
+  redirects to www, which is counted. For another status or mark, change
+  `REDIRECTED` or `MARK` in `jobs/traffic.py`. The chart
+  has two categories (Matt, 2026-12-24): direct, and via the legacy servers,
+  which is `redirected` plus what they still serve themselves. The format
+  part mentions redirects only once there are any.
+- Otherwise only answers with status 200, 206 or 304 count.
+- Under each chart is a table of totals for the days it shows, not a list
+  of days (Matt, 2026-12-24); a day's numbers are on its bar.
+- **Only daily totals**, by server and file, are requested, stored and shown. Don't add
   anything about clients (addresses, user agents, countries).
 - **`traffic.json` is the only copy** of days older than Cloudflare's 31.
   The job never overwrites a file it can't read; repair it or move it away
