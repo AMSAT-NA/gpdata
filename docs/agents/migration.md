@@ -46,6 +46,18 @@ azure193 can run side by side until the consumers move.
    `https://orbdata.amsat.org/gpdata/current/daily-bulletin.json`; tell
    Joe and other users (SatPC32 users read
    `/gpdata/AMSAT-SatPC32.xml?GROUP`) the new address.
+   Then redirect the legacy addresses here
+   ([architecture.md](architecture.md#public-urls-are-an-interface)).
+   The SatPC32 file, as of 2026-12-25:
+   - SatPC32 downloads it correctly from both servers over plain HTTP
+     (Joe Fitzgerald, 2026-12-24, with `?GROUP=amateur&FORMAT=xml` on the
+     end), so its problems with either address no longer hold up the
+     redirect. The redirect isn't in place yet.
+   - Not tested: whether SatPC32 follows a redirect. Joe's test was of
+     direct downloads, so test with SatPC32 when the redirect goes in.
+   - newark192's copy still has one epoch with a space instead of a `T`
+     (HADES-ICM, 2026-05-21). orbdata's copy doesn't list that satellite
+     and has no such epoch.
 7. **Stop newark192**: its cron jobs (Bulletin.py, bulletinPC32.py and
    gpupdate.py, the last in a user crontab) so admins only edit the new
    copy, and keep newark192's data until the new one has run for a week.

@@ -68,3 +68,7 @@ CHANGE LOG:
       and plain HTTP. (Issue #40, PR #41)
     - Landing page: the file table's "Address" column is now called "Path".
       (PR #41)
+
+2026-12-25:
+    - SatPC32 is confirmed to download its file from both orbdata.amsat.org
+      and newark192.amsat.org. Documentation only. (Issue #44, PR #45)
