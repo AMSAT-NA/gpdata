@@ -64,7 +64,9 @@ off for the zone. The deploy checks the files and the redirect.
 Cloudflare's Browser Integrity Check answers 403 (error 1010) to the names
 some old Windows programs send, such as `Microsoft URL Control`. A rule in
 the Cloudflare dashboard must turn it off for these addresses. To test:
-`curl -A 'Microsoft URL Control - 6.00.8862' <address>`.
+`curl -A 'Microsoft URL Control - 6.00.8862' <address>`. The SatPC32
+file answers 200 to that on orbdata and newark192 (checked 2026-12-25), and
+SatPC32 itself downloads it from both (Joe Fitzgerald, 2026-12-24).
 
 The older names are deprecated but still published, because other tools read them. No removal date is set; don't drop one
 without Joe's and Matt's say. `generate-bulletins.sh` writes both names in
