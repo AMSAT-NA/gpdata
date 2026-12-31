@@ -98,7 +98,7 @@ elif args.format == "xml":
 
         metadata = (
             tag("AMSAT_NAME", row["AMSAT_NAME"])
-            + tag("OBJECT_NAME", row["OBJECT_NAME"])
+            + tag("OBJECT_NAME", row["AMSAT_NAME"])
             + tag("OBJECT_ID", row["OBJECT_ID"])
             # Required by the standard and the same for every AMSAT satellite.
             + tag("CENTER_NAME", "EARTH")
